@@ -14,7 +14,7 @@ import { Badge } from "@/components/ui/badge";
 interface AudienceForm {
   who_are_they: string;
   their_pain: string;
-  keywords: string; // comma-separated raw input
+  keywords: string[]; // selected keywords list
   desired_action: string;
 }
 
@@ -137,11 +137,62 @@ function Step1({
   onChange: (f: AudienceForm) => void;
   onNext: () => void;
 }) {
+  const [suggestLoading, setSuggestLoading] = useState(false);
+  const [suggestError, setSuggestError] = useState<string | null>(null);
+  const [suggestedKeywords, setSuggestedKeywords] = useState<string[]>([]);
+  const [customInput, setCustomInput] = useState("");
+
+  const canSuggest =
+    form.who_are_they.trim().length > 0 && form.their_pain.trim().length > 0;
+
   const valid =
     form.who_are_they.trim() &&
     form.their_pain.trim() &&
-    form.keywords.trim() &&
+    form.keywords.length > 0 &&
     form.desired_action.trim();
+
+  async function handleSuggest() {
+    setSuggestLoading(true);
+    setSuggestError(null);
+    try {
+      const res = await fetch("/api/setup/suggest-keywords", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          who_are_they: form.who_are_they,
+          their_pain: form.their_pain,
+        }),
+      });
+      if (!res.ok) throw new Error(`${res.status}: ${await res.text()}`);
+      const data = await res.json();
+      if (data.error) throw new Error(data.error);
+      setSuggestedKeywords(data.keywords ?? []);
+    } catch (err) {
+      setSuggestError(err instanceof Error ? err.message : "Unknown error");
+    } finally {
+      setSuggestLoading(false);
+    }
+  }
+
+  function toggleKeyword(kw: string) {
+    const already = form.keywords.includes(kw);
+    onChange({
+      ...form,
+      keywords: already
+        ? form.keywords.filter((k) => k !== kw)
+        : [...form.keywords, kw],
+    });
+  }
+
+  function addCustomKeyword() {
+    const trimmed = customInput.trim();
+    if (!trimmed || form.keywords.includes(trimmed)) {
+      setCustomInput("");
+      return;
+    }
+    onChange({ ...form, keywords: [...form.keywords, trimmed] });
+    setCustomInput("");
+  }
 
   return (
     <div className="space-y-6">
@@ -177,17 +228,109 @@ function Step1({
           />
         </div>
 
+        {/* Keywords section */}
         <div>
-          <label className="block text-sm font-medium text-gray-300 mb-1.5">
-            Keywords{" "}
-            <span className="text-gray-500 font-normal">(comma-separated)</span>
-          </label>
-          <Input
-            placeholder="e.g. phone addiction, screen time, digital wellness"
-            value={form.keywords}
-            onChange={(e) => onChange({ ...form, keywords: e.target.value })}
-            className="h-11 bg-gray-900 border-white/10 text-white placeholder:text-gray-500 focus-visible:ring-indigo-500/50 focus-visible:border-indigo-500/50"
-          />
+          <div className="flex items-center justify-between mb-1.5">
+            <label className="block text-sm font-medium text-gray-300">
+              Keywords
+            </label>
+            <Button
+              type="button"
+              onClick={handleSuggest}
+              disabled={!canSuggest || suggestLoading}
+              className="h-7 px-3 text-xs bg-indigo-600/80 hover:bg-indigo-500 text-white border-0 font-medium disabled:opacity-40"
+            >
+              {suggestLoading ? "Generating..." : "Suggest Keywords"}
+            </Button>
+          </div>
+
+          {suggestError && (
+            <div className="rounded-lg bg-red-500/10 border border-red-500/20 px-3 py-2 text-xs text-red-400 mb-2">
+              {suggestError}
+            </div>
+          )}
+
+          {/* Suggested keyword chips */}
+          {suggestedKeywords.length > 0 && (
+            <div className="mb-3">
+              <p className="text-xs text-gray-500 mb-2">
+                Click to add / remove:
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {suggestedKeywords.map((kw) => {
+                  const selected = form.keywords.includes(kw);
+                  return (
+                    <button
+                      key={kw}
+                      type="button"
+                      onClick={() => toggleKeyword(kw)}
+                      className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-medium transition-colors border ${
+                        selected
+                          ? "bg-indigo-500/20 text-indigo-300 border-indigo-500/40 hover:bg-indigo-500/10"
+                          : "bg-white/[0.04] text-gray-300 border-white/10 hover:bg-white/[0.08]"
+                      }`}
+                    >
+                      {selected ? "✓ " : ""}{kw}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Custom keyword input */}
+          <div className="flex gap-2">
+            <Input
+              placeholder="Type a keyword and press Enter..."
+              value={customInput}
+              onChange={(e) => setCustomInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  addCustomKeyword();
+                }
+              }}
+              className="h-9 flex-1 bg-gray-900 border-white/10 text-white placeholder:text-gray-500 text-sm focus-visible:ring-indigo-500/50 focus-visible:border-indigo-500/50"
+            />
+            <Button
+              type="button"
+              onClick={addCustomKeyword}
+              disabled={!customInput.trim()}
+              className="h-9 px-3 bg-white/[0.06] hover:bg-white/[0.10] text-gray-300 border border-white/10 font-medium text-sm disabled:opacity-40"
+            >
+              +
+            </Button>
+          </div>
+
+          {/* Selected keywords */}
+          {form.keywords.length > 0 && (
+            <div className="mt-3">
+              <p className="text-xs text-gray-500 mb-2">Selected:</p>
+              <div className="flex flex-wrap gap-2">
+                {form.keywords.map((kw) => (
+                  <span
+                    key={kw}
+                    className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium bg-indigo-500/20 text-indigo-300 border border-indigo-500/30"
+                  >
+                    {kw}
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onChange({
+                          ...form,
+                          keywords: form.keywords.filter((k) => k !== kw),
+                        })
+                      }
+                      className="ml-0.5 text-indigo-400 hover:text-white transition-colors leading-none"
+                      aria-label={`Remove ${kw}`}
+                    >
+                      ×
+                    </button>
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
 
         <div>
@@ -585,18 +728,13 @@ export default function SetupPage() {
   const [audienceForm, setAudienceForm] = useState<AudienceForm>({
     who_are_they: "",
     their_pain: "",
-    keywords: "",
+    keywords: [],
     desired_action: "",
   });
 
   const [hypothesis, setHypothesis] = useState("");
 
-  const keywordsArray = audienceForm.keywords
-    .split(",")
-    .map((k) => k.trim())
-    .filter(Boolean);
-
-  const primaryKeyword = keywordsArray[0] ?? "";
+  const primaryKeyword = audienceForm.keywords[0] ?? "";
 
   async function handleFinish(watchList: WatchChannel[]) {
     // 1. Save audience profile
@@ -606,7 +744,7 @@ export default function SetupPage() {
       body: JSON.stringify({
         who_are_they: audienceForm.who_are_they,
         their_pain: audienceForm.their_pain,
-        keywords: keywordsArray,
+        keywords: audienceForm.keywords,
         desired_action: audienceForm.desired_action,
         page_hypothesis: hypothesis,
       }),
