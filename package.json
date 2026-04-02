@@ -1,0 +1,12 @@
+{
+  "name": "content-intelligence",
+  "private": true,
+  "scripts": {
+    "dev": "pnpm --filter @ci/web dev",
+    "build": "pnpm --filter @ci/web build",
+    "db:push": "pnpm --filter @ci/web drizzle-kit push"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
