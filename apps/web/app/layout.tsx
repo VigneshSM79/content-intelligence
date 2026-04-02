@@ -19,10 +19,12 @@ export const metadata: Metadata = {
 };
 
 const navLinks = [
-  { href: "/", label: "Dashboard", icon: "◼" },
-  { href: "/youtube", label: "YouTube Research", icon: "▶" },
-  { href: "/competitors", label: "Competitors", icon: "⚔" },
-  { href: "/ideas", label: "Ideas", icon: "✦" },
+  { href: "/this-week", label: "This Week", icon: "📅" },
+  { href: "/discover", label: "Discover", icon: "🔍" },
+  { href: "/ideas", label: "My Ideas", icon: "💡" },
+  { href: "/write", label: "Write", icon: "✍️" },
+  { href: "/vault", label: "Vault", icon: "🗂️" },
+  { href: "/settings", label: "Settings", icon: "⚙️" },
 ];
 
 export default function RootLayout({
