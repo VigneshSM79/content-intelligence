@@ -26,7 +26,7 @@ export async function POST(request: NextRequest) {
     const prompt = `Given a content creator whose audience is: ${who_are_they}, and whose main pain is: ${their_pain} — suggest 10 short YouTube search keywords they should research. Return ONLY a JSON array of strings, no explanation. Example: ["phone addiction", "dopamine detox"]`
 
     const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-lite:generateContent?key=${apiKey}`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
