@@ -1,141 +1,208 @@
 # Content Intelligence Platform — Master Plan
 
 ## Vision
-A content intelligence platform that answers: "What content should I make this week to drive app downloads?"
-Built for a digital wellness creator (Vignesh) who has a mobile app helping users reduce phone addiction. Target audience: 18-35 year olds.
+Answer one question every week: **"What content should I make to drive app downloads?"**
+
+Built for Vignesh — a digital wellness app founder (phone addiction niche) who is a complete beginner at content creation. The app does the thinking. He does the recording.
+
+---
 
 ## Tech Stack
 - **Runtime**: Node.js + TypeScript (full stack)
-- **Backend**: Hono (lightweight, fast, TypeScript-first)
-- **Frontend**: Next.js 14+ (App Router) + shadcn/ui + Tailwind CSS
-- **Database**: SQLite with Drizzle ORM
-- **AI Layer**: Claude via skills + sub-agents (Claude Code)
+- **Framework**: Next.js 16 (App Router) — frontend + API routes in one
+- **UI**: shadcn/ui + Tailwind CSS v4
+- **Database**: Supabase (Postgres) via Supabase JS client
+- **AI**: Claude (via Anthropic API) for scripts + analysis
 - **Package Manager**: pnpm (monorepo)
+- **Platforms**: YouTube Data API v3, Meta Ad Library API, Instagram (Apify or similar)
 
-## Data Sources
-1. **YouTube Data API v3** — Outlier videos, trending topics, keyword analysis, Shorts vs Long-form
-2. **Meta Ad Library API** — Competitor ad creative, spend ranges, duration, UGC-to-ad pipeline (FREE, official)
-3. **Instagram** — UGC content discovery (approach TBD: Apify / unofficial API / manual curation)
+---
 
-## Core Modules
+## Target User Profile
+- **Who**: Vignesh, app founder, complete content creation beginner
+- **App**: Mobile app to reduce phone addiction
+- **Audience**: 18–35 year olds who doom scroll and feel guilty about it
+- **Goal**: Drive app downloads through YouTube + Instagram content
+- **Usage**: Mobile-first, 30–60 min/week
 
-### 1. YouTube Researcher
-- Keyword analysis with outlier scoring (views ÷ subscribers)
-- Shorts vs Long-form breakdown
-- Trending content detection
-- Audience journey mapping (4-stage awareness funnel)
-- Visual word analysis (emotionally resonant title words)
+---
 
-### 2. Instagram UGC Researcher
-- Find top-performing UGC content in digital wellness / phone addiction niche
-- Track competitor accounts and hashtags
-- Identify content patterns that drive engagement
+## Core Design Principles
+1. **Less data, more guidance** — App tells you what to do, not just shows you numbers
+2. **Data-driven, not assumed** — Page hypothesis and watch list come from real YouTube research
+3. **Platform roles are clear** — YouTube = topic/idea validation, Instagram = format/hook, Meta Ads = conversion signal
+4. **Beginner-friendly** — No jargon, no raw tables, swipeable cards with plain-English explanations
+5. **Mobile-first** — Every screen works on phone
 
-### 3. Ad Spy (Meta Ad Library)
-- Monitor competitor ads (Opal, One Sec, ScreenZen, etc.)
-- Identify UGC content that got converted into paid ads
-- Track ad creative, spend, and duration
-- Surface winning ad formats and hooks
+---
 
-### 4. Topic Validator
-- Take a content idea → check YouTube/Instagram data to validate potential
-- Score ideas on: search volume, competition, outlier potential, audience fit
-- Quick yes/no with reasoning
+## The Three Platforms & Their Roles
 
-### 5. Content Strategist
-- Synthesize research from all modules into weekly content plan
-- Prioritize topics by download-driving potential (not just views)
-- Suggest format (Short, Long-form, UGC, Reel)
+| Platform | What It Gives You | When Used |
+|----------|------------------|-----------|
+| **YouTube** | Topic validation, outlier ideas | Discover + Develop |
+| **Instagram** | Format + hook styles, creator suggestions | Setup + Develop |
+| **Meta Ad Library** | Conversion signal (if competitors pay to run it, it works) | Discover + Develop |
+| ~~TikTok~~ | Excluded (banned in user's region) | — |
 
-### 6. Script Writer & Production Pipeline
-- Ideation → Packaging (title + thumbnail) → Script → Retention audit → Performance coaching
-- Dan Harmon story wheel structure
-- New Opportunity framing (Russell Brunson methodology)
+---
 
-## Sub-Agent Architecture
+## Filters Applied Everywhere
+- **Creator size**: 10k–100k subscribers (avoids big-audience bias on outlier scores)
+- **Video age**: 30 days default (options: 2 months, 6 months, 1 year)
+- **Outlier score**: 2x minimum (video views ÷ channel subscribers)
 
-| Agent | Purpose | Isolation Reason |
-|-------|---------|-----------------|
-| youtube-researcher | YouTube API calls + analysis | Heavy data processing |
-| instagram-researcher | UGC content discovery | Different data source/format |
-| ad-spy | Meta Ad Library queries | Separate API, different analysis |
-| topic-validator | Validate content ideas with data | Quick loop, keeps main context clean |
-| content-strategist | Weekly plan synthesis | Reads from storage, not other agents |
-| frontend-builder | UI components and pages | Completely independent work |
-| script-writer | Full video scripts | Long output, isolated |
-| doc-writer | Create/update .md files and docs | Keeps main context clean |
+---
 
-### Design Principle
-Agents write results to shared storage (DB / files). Other agents read from storage. Main conversation stays thin — orchestration only.
+## App Flow
 
-## Project Structure (Target)
+### STEP 0 — ONE-TIME SETUP (15–20 min, done once)
+
+**A. Define Target Audience**
+User fills in:
+- Who are they?
+- What's their pain?
+- What keywords do they search? (e.g. phone addiction, dopamine detox, screen time)
+- What action do you want them to take? (e.g. download the app)
+
+Saved as **Audience Profile** — used to filter all research and power script writing.
+
+**B. Keyword Research (YouTube)**
+App searches YouTube using the audience keywords. Shows outlier videos only:
+- Creators with 10k–100k subscribers
+- Videos posted within last 6 months
+- Outlier score 2x+
+
+User browses these videos to understand what's working in the niche.
+
+**C. Define Page Hypothesis**
+After browsing the outlier videos from step B, the user writes their own page hypothesis — the big idea their entire channel is built around. This is earned from the data they just saw, not generated by AI. The app prompts: "Based on what you just saw performing in your niche, what is the big idea for your page?"
+
+Example: *"I'm building an app to fix phone addiction and documenting everything in public."*
+
+Saved as **Page Hypothesis** — anchors all future scripts and content.
+
+**D. Build Watch List (YouTube)**
+User adds 10–20 creators in their niche (10k–100k only). These are monitored weekly for new outlier content.
+
+**E. Build Watch List (Instagram)**
+App searches Instagram using audience keywords and suggests relevant creators and accounts. User browses suggestions and taps to add the ones that feel right to their Instagram watch list.
+
+---
+
+### PHASE 1 — DISCOVER (30 min/week)
+*Goal: Find 5 winning ideas this week*
+
+App auto-surfaces content from three sources, shown as swipeable cards:
+
+**1. YouTube Outliers (Primary — Topic/Idea)**
+- Pulled from watch list
+- Filters: 10k–100k subscribers, 30-day default (adjustable), 2x+ outlier score
+- Card shows: title, channel size, outlier score (color-coded), days since posted, plain-English why it performed
+
+**2. Meta Ad Library (Conversion Signal)**
+- Searches competitor apps (Opal, One Sec, ScreenZen, BePresent, etc.)
+- Shows UGC ads currently running
+- Card shows: ad copy/creative, how long it's been running, competitor name
+- Context shown: *"This competitor is paying to run this — that means it converts."*
+
+**3. Instagram UGC (Format Signal)**
+- Pulled from Instagram watch list
+- Shows top performing Reels in niche
+- Used for spotting formats and hooks, not topics
+
+User taps ❤️ to save to Ideas. Everything else is skipped.
+
+---
+
+### PHASE 2 — DEVELOP (10 min/per idea)
+*Goal: Turn a saved idea into YOUR version*
+
+User picks a saved idea. App walks through 4 guided steps:
+
+**Step 1 — Why It Worked**
+Plain-English breakdown: outlier score, what made this video break out, what the hook was.
+
+**Step 2 — Your Angle (from YouTube)**
+3 guided questions (1–2 sentences each):
+- What did the original miss that you know from building your app?
+- What would your target audience want to know that wasn't covered?
+- What's your unique take as a founder?
+
+**Step 3 — Format + Hook (from Instagram + Meta Ads)**
+App shows 3–5 examples of formats and hooks performing on Instagram and in competitor ads for the same topic. User picks a format and hook style.
+
+**Step 4 — Idea Card Assembled**
+App builds the complete idea card:
+- Topic (from YouTube)
+- Your angle (your sentences)
+- Hook style (from Instagram/Ads)
+- Format (short <60s or long 8–12 min)
+- Link back to page hypothesis
+
+User confirms or edits. Idea moves to "Developed" in pipeline.
+
+---
+
+### PHASE 3 — WRITE (10 min/per script)
+*Goal: A script ready to record today*
+
+User picks a developed idea. Claude writes the full script using:
+- Idea card (topic + angle + hook)
+- Page hypothesis (so it always connects to the app story)
+- Audience profile (language matches the target reader)
+- Format choice
+
+Script structure:
+- **Hook** (first 3 seconds)
+- **Body** (angle + research)
+- **CTA** (soft nudge toward the app)
+
+User reads, tweaks, copies to phone. Done.
+
+**Hook Vault**: Proven hooks saved over time as reusable templates.
+**Style Vault**: Saved writing styles (tone, pacing, structure) from top-performing scripts.
+
+---
+
+## Ideas Pipeline
 ```
-youtube_system/
-├── apps/
-│   ├── web/                  # Next.js frontend
-│   │   ├── app/              # App Router pages
-│   │   ├── components/       # UI components (shadcn)
-│   │   └── lib/              # Client utilities
-│   └── api/                  # Hono backend
-│       ├── src/
-│       │   ├── routes/       # API route handlers
-│       │   ├── services/     # Business logic per module
-│       │   ├── db/           # Drizzle schema + migrations
-│       │   └── lib/          # Shared utilities
-│       └── package.json
-├── packages/
-│   └── shared/               # Shared types, constants
-├── .claude/
-│   └── skills/               # Claude skills for production pipeline
-├── data/                     # SQLite DB, cached results
-├── PLAN.md                   # This file
-├── pnpm-workspace.yaml
-├── tsconfig.json             # Root TS config
-└── package.json              # Root package.json
+Saved → Developed → Scripted → Recorded → Published
 ```
 
-## Phases
+---
 
-### Phase 1 — Foundation
-- [ ] Set up TypeScript monorepo (pnpm workspaces)
-- [ ] Hono API with health check
-- [ ] Next.js frontend with shadcn/ui
-- [ ] SQLite + Drizzle ORM schema
-- [ ] YouTube Data API integration (port from Python)
+## App Navigation
 
-### Phase 2 — YouTube Intelligence
-- [ ] Outlier scoring algorithm
-- [ ] Shorts vs Long-form analysis
-- [ ] Trending detection
-- [ ] Audience journey mapping
-- [ ] Visual word analysis
-- [ ] Results storage + dashboard UI
+| Page | Purpose |
+|------|---------|
+| **Setup** | Audience profile, page hypothesis, watch lists (first-time only) |
+| **This Week** | Auto-surfaced top ideas from watch list + competitor ads |
+| **Discover** | Manual browse — YouTube, Instagram, Meta Ads |
+| **My Ideas** | Pipeline: Saved → Published |
+| **Write** | Script studio (Claude-powered) |
+| **Vault** | Saved hooks + writing styles |
+| **Settings** | Edit audience profile, watch list, page hypothesis |
 
-### Phase 3 — Ad Intelligence
-- [ ] Meta Ad Library API integration
-- [ ] Competitor monitoring setup
-- [ ] Ad creative analysis
-- [ ] UGC-to-ad detection pipeline
+---
 
-### Phase 4 — Instagram UGC
-- [ ] Instagram data source integration
-- [ ] UGC content scoring
-- [ ] Competitor account tracking
-- [ ] Content pattern analysis
+## Database Tables (Supabase)
 
-### Phase 5 — AI Strategy Layer
-- [ ] Topic validator agent
-- [ ] Content strategist agent
-- [ ] Script writer pipeline (6-step)
-- [ ] Weekly content plan generation
+| Table | Purpose |
+|-------|---------|
+| `audience_profile` | Target audience definition + page hypothesis |
+| `watch_list` | Tracked creators (YouTube + Instagram) with platform + subscriber count |
+| `research_results` | Cached YouTube/Instagram/Ad API results |
+| `content_ideas` | Saved ideas with source, outlier score, angle, hook, format, status |
+| `scripts` | Generated scripts linked to ideas |
+| `vault_hooks` | Saved hook templates |
+| `vault_styles` | Saved writing style templates |
+| `competitors` | Competitor apps monitored in Meta Ad Library |
+| `weekly_plans` | Weekly content plan snapshots |
 
-### Phase 6 — Polish
-- [ ] Full dashboard with cross-platform insights
-- [ ] Export/share functionality
-- [ ] Performance tracking (did the content actually drive downloads?)
+---
 
 ## Open Questions
-1. Which competitors to monitor? (Opal, One Sec, ScreenZen — confirm list)
-2. Instagram approach — specific accounts vs hashtag search?
-3. Meta Ad Library API access — need setup?
-4. Deployment — local-only or hosted?
+1. Instagram data source — Apify vs unofficial API vs manual?
+2. Meta Ad Library API token — user needs to generate one
+3. Deployment — Vercel (already configured)
