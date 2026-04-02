@@ -361,6 +361,11 @@ function Step1({
 // Step 2: Browse Outlier Videos
 // ---------------------------------------------------------------------------
 
+function extractVideoId(url: string): string {
+  const match = url.match(/[?&]v=([^&]+)/) ?? url.match(/youtu\.be\/([^?&]+)/);
+  return match ? match[1] : url;
+}
+
 function Step2({
   keyword,
   onNext,
@@ -371,6 +376,9 @@ function Step2({
   const [loading, setLoading] = useState(true);
   const [videos, setVideos] = useState<VideoResult[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [savedUrls, setSavedUrls] = useState<Set<string>>(new Set());
+  const [savingUrls, setSavingUrls] = useState<Set<string>>(new Set());
+  const [savedToast, setSavedToast] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     if (!keyword) return;
@@ -395,6 +403,49 @@ function Step2({
       .catch((err) => setError(err instanceof Error ? err.message : "Unknown error"))
       .finally(() => setLoading(false));
   }, [keyword]);
+
+  async function handleSave(video: VideoResult) {
+    if (savedUrls.has(video.url) || savingUrls.has(video.url)) return;
+
+    setSavingUrls((prev) => new Set(prev).add(video.url));
+
+    const videoId = extractVideoId(video.url);
+
+    try {
+      const res = await fetch("/api/ideas", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          source_platform: "youtube",
+          source_video_id: videoId,
+          source_url: video.url,
+          title: video.title,
+          channel_name: video.channel,
+          outlier_score: video.outlierScore ?? null,
+          status: "saved",
+        }),
+      });
+      if (!res.ok) throw new Error(`${res.status}: ${await res.text()}`);
+
+      setSavedUrls((prev) => new Set(prev).add(video.url));
+      setSavedToast((prev) => new Set(prev).add(video.url));
+      setTimeout(() => {
+        setSavedToast((prev) => {
+          const next = new Set(prev);
+          next.delete(video.url);
+          return next;
+        });
+      }, 2500);
+    } catch {
+      // silently allow retry on failure
+    } finally {
+      setSavingUrls((prev) => {
+        const next = new Set(prev);
+        next.delete(video.url);
+        return next;
+      });
+    }
+  }
 
   return (
     <div className="space-y-6">
@@ -431,33 +482,57 @@ function Step2({
 
       {!loading && videos.length > 0 && (
         <div className="space-y-2">
-          {videos.map((video, i) => (
-            <Card
-              key={i}
-              className="bg-gray-900 border-white/[0.07] hover:border-white/[0.14] transition-colors"
-            >
-              <CardContent className="p-4">
-                <div className="flex flex-col gap-1.5 min-w-0">
-                  <a
-                    href={video.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-white font-semibold text-base leading-snug hover:text-indigo-400 transition-colors line-clamp-2"
-                  >
-                    {video.title}
-                  </a>
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-gray-400">
-                    <span className="font-medium text-gray-300">{video.channel}</span>
-                    {video.channelSubscribers && (
-                      <span>{video.channelSubscribers} subs</span>
-                    )}
-                    <span className="text-gray-300 font-medium">{video.views} views</span>
-                    <OutlierBadge score={video.outlierScore} />
+          {videos.map((video, i) => {
+            const isSaved = savedUrls.has(video.url);
+            const isSaving = savingUrls.has(video.url);
+            const showToast = savedToast.has(video.url);
+            return (
+              <Card
+                key={i}
+                className="bg-gray-900 border-white/[0.07] hover:border-white/[0.14] transition-colors"
+              >
+                <CardContent className="p-4">
+                  <div className="flex flex-col gap-1.5 min-w-0">
+                    <a
+                      href={video.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-white font-semibold text-base leading-snug hover:text-indigo-400 transition-colors line-clamp-2"
+                    >
+                      {video.title}
+                    </a>
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-gray-400">
+                      <span className="font-medium text-gray-300">{video.channel}</span>
+                      {video.channelSubscribers && (
+                        <span>{video.channelSubscribers} subs</span>
+                      )}
+                      <span className="text-gray-300 font-medium">{video.views} views</span>
+                      <OutlierBadge score={video.outlierScore} />
+                    </div>
+                    <div className="flex items-center justify-end gap-2 mt-1">
+                      {showToast && (
+                        <span className="text-xs text-emerald-400 font-medium">
+                          Saved to My Ideas
+                        </span>
+                      )}
+                      <Button
+                        onClick={() => handleSave(video)}
+                        disabled={isSaved || isSaving}
+                        variant={isSaved ? "default" : "outline"}
+                        className={`h-7 px-3 text-xs font-medium shrink-0 ${
+                          isSaved
+                            ? "bg-emerald-600 hover:bg-emerald-600 text-white border-0 cursor-default"
+                            : "border-white/20 text-gray-300 hover:text-white hover:bg-white/[0.08]"
+                        }`}
+                      >
+                        {isSaving ? "Saving..." : isSaved ? "Saved ✓" : "❤️ Save Idea"}
+                      </Button>
+                    </div>
                   </div>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
+                </CardContent>
+              </Card>
+            );
+          })}
         </div>
       )}
 
