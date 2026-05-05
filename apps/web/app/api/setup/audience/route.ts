@@ -22,7 +22,13 @@ export async function GET() {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
-    const { who_are_they, their_pain, keywords, desired_action, page_hypothesis } = body
+
+    // Build updates from only the fields provided
+    const allowedFields = ['who_are_they', 'their_pain', 'keywords', 'desired_action', 'page_hypothesis'] as const
+    const updates: Record<string, unknown> = {}
+    for (const field of allowedFields) {
+      if (body[field] !== undefined) updates[field] = body[field]
+    }
 
     // Check if a row already exists
     const { data: existing, error: fetchError } = await supabase
@@ -37,7 +43,7 @@ export async function POST(request: NextRequest) {
     if (existing) {
       const { data, error } = await supabase
         .from('audience_profile')
-        .update({ who_are_they, their_pain, keywords, desired_action, page_hypothesis })
+        .update(updates)
         .eq('id', existing.id)
         .select()
         .single()
@@ -47,7 +53,7 @@ export async function POST(request: NextRequest) {
     } else {
       const { data, error } = await supabase
         .from('audience_profile')
-        .insert({ who_are_they, their_pain, keywords, desired_action, page_hypothesis })
+        .insert(updates)
         .select()
         .single()
 

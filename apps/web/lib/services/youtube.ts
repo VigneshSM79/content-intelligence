@@ -39,10 +39,12 @@ async function searchVideos(
     maxResults?: number
     order?: 'viewCount' | 'date' | 'relevance'
     videoDuration?: 'any' | 'short' | 'medium' | 'long'
+    publishedAfter?: string
+    pageToken?: string
   } = {}
-): Promise<RawVideo[]> {
+): Promise<{ videos: RawVideo[]; nextPageToken?: string }> {
   const youtube = getYoutubeClient()
-  const { maxResults = 20, order = 'viewCount', videoDuration = 'any' } = opts
+  const { maxResults = 20, order = 'viewCount', videoDuration = 'any', publishedAfter, pageToken } = opts
 
   const searchParams: Parameters<typeof youtube.search.list>[0] = {
     q: keyword,
@@ -54,14 +56,21 @@ async function searchVideos(
   if (videoDuration !== 'any') {
     searchParams.videoDuration = videoDuration
   }
+  if (publishedAfter) {
+    searchParams.publishedAfter = publishedAfter
+  }
+  if (pageToken) {
+    searchParams.pageToken = pageToken
+  }
 
   const searchRes = await youtube.search.list(searchParams)
   const items = searchRes.data.items ?? []
+  const nextPageToken = searchRes.data.nextPageToken ?? undefined
   const videoIds = items
     .map((item) => item.id?.videoId)
     .filter((id): id is string => Boolean(id))
 
-  if (videoIds.length === 0) return []
+  if (videoIds.length === 0) return { videos: [], nextPageToken }
 
   const videosRes = await youtube.videos.list({
     part: ['statistics', 'snippet', 'contentDetails'],
@@ -86,7 +95,7 @@ async function searchVideos(
     })
   }
 
-  return results.sort((a, b) => b.viewCount - a.viewCount)
+  return { videos: results.sort((a, b) => b.viewCount - a.viewCount), nextPageToken }
 }
 
 async function getChannelSubscribers(channelIds: string[]): Promise<Record<string, number>> {
@@ -138,13 +147,16 @@ function getDensityLabel(avgViews: number): string {
   return 'NICHE — technical/tool territory'
 }
 
-function formatVideos(videos: VideoResult[], limit = 10) {
+function formatVideos(videos: VideoResult[], limit = 50) {
   return videos.slice(0, limit).map((v, i) => ({
     rank: i + 1,
+    videoId: v.id,
     title: v.title,
     channel: v.channelTitle,
     channelSubscribers: v.subscriberCount.toLocaleString(),
+    subscriberCount: v.subscriberCount,
     views: v.viewCount.toLocaleString(),
+    viewCount: v.viewCount,
     outlierScore: formatOutlierLabel(v.outlier.score, v.outlier.tier),
     published: v.publishedAt,
     url: `https://youtube.com/watch?v=${v.id}`,
@@ -168,21 +180,47 @@ function now(): string {
 // 1. analyze
 // ---------------------------------------------------------------------------
 
-export async function analyzeKeyword(keyword: string) {
-  const [shortsRaw, longformRaw] = await Promise.all([
-    searchVideos(keyword, { maxResults: 15, videoDuration: 'short' }),
-    searchVideos(keyword, { maxResults: 15, videoDuration: 'medium' }),
+export async function analyzeKeyword(
+  keyword: string,
+  opts: {
+    maxResults?: number
+    publishedAfter?: string
+    minSubscribers?: number
+    maxSubscribers?: number
+    shortsPageToken?: string
+    longformPageToken?: string
+  } = {}
+) {
+  const { maxResults = 50, publishedAfter, minSubscribers, maxSubscribers, shortsPageToken, longformPageToken } = opts
+
+  const [shortsResult, longformResult] = await Promise.all([
+    searchVideos(keyword, { maxResults, videoDuration: 'short', publishedAfter, pageToken: shortsPageToken }),
+    searchVideos(keyword, { maxResults, videoDuration: 'medium', publishedAfter, pageToken: longformPageToken }),
   ])
+
+  const shortsRaw = shortsResult.videos
+  const longformRaw = longformResult.videos
+  const nextShortsPageToken = shortsResult.nextPageToken
+  const nextLongformPageToken = longformResult.nextPageToken
 
   async function buildSection(label: string, key: string, raw: RawVideo[]) {
     if (raw.length === 0) return { [key]: { error: `No ${label} results found` } }
 
     const channelIds = raw.map((v) => v.channelId)
     const subMap = await getChannelSubscribers(channelIds)
-    const videos = enrichWithOutlierScores(raw, subMap)
+
+    let videos = enrichWithOutlierScores(raw, subMap)
+
+    // Apply subscriber range filters if provided
+    if (minSubscribers !== undefined) {
+      videos = videos.filter((v) => v.subscriberCount >= minSubscribers)
+    }
+    if (maxSubscribers !== undefined) {
+      videos = videos.filter((v) => v.subscriberCount <= maxSubscribers)
+    }
 
     const views = videos.map((v) => v.viewCount)
-    const avgViews = Math.floor(views.reduce((a, b) => a + b, 0) / views.length)
+    const avgViews = views.length > 0 ? Math.floor(views.reduce((a, b) => a + b, 0) / views.length) : 0
     const topViews = views[0] ?? 0
     const outlierCount = videos.filter((v) => v.outlier.score >= 2).length
 
@@ -195,7 +233,7 @@ export async function analyzeKeyword(keyword: string) {
           audienceDensity: getDensityLabel(avgViews),
           genuineOutliersFound: outlierCount,
         },
-        top10: formatVideos(videos, 10),
+        top10: formatVideos(videos, maxResults),
       },
     }
   }
@@ -208,6 +246,8 @@ export async function analyzeKeyword(keyword: string) {
   return {
     keyword,
     analyzedAt: now(),
+    shortsNextPageToken: nextShortsPageToken,
+    longformNextPageToken: nextLongformPageToken,
     ...shortsSection,
     ...longformSection,
   }
@@ -222,7 +262,7 @@ export async function findVisualWords(baseKeyword: string, synonyms: string[] = 
 
   const wordResults = await Promise.all(
     allWords.map(async (word) => {
-      const raw = await searchVideos(word, { maxResults: 5, order: 'viewCount' })
+      const { videos: raw } = await searchVideos(word, { maxResults: 5, order: 'viewCount' })
       if (raw.length === 0) return null
 
       const views = raw.map((v) => v.viewCount)
@@ -267,7 +307,7 @@ export async function findVisualWords(baseKeyword: string, synonyms: string[] = 
 // ---------------------------------------------------------------------------
 
 export async function getTrending(keyword: string) {
-  const [shorts, longform] = await Promise.all([
+  const [shortsResult, longformResult] = await Promise.all([
     searchVideos(keyword, { maxResults: 10, order: 'date', videoDuration: 'short' }),
     searchVideos(keyword, { maxResults: 10, order: 'date', videoDuration: 'medium' }),
   ])
@@ -284,8 +324,8 @@ export async function getTrending(keyword: string) {
   return {
     keyword,
     analyzedAt: now(),
-    trendingShorts: shorts.map(fmt),
-    trendingLongform: longform.map(fmt),
+    trendingShorts: shortsResult.videos.map(fmt),
+    trendingLongform: longformResult.videos.map(fmt),
   }
 }
 
@@ -301,13 +341,13 @@ export async function mapAudienceJourney(topic: string) {
     { label: 'Stage 4 — Expert (looking for tools / your app buyers)', query: `best app to reduce ${topic}` },
   ]
 
-  const stageVideos = await Promise.all(
+  const stageResults = await Promise.all(
     stageQueries.map(({ query }) => searchVideos(query, { maxResults: 5 }))
   )
 
   const journey = stageQueries
     .map(({ label, query }, i) => {
-      const videos = stageVideos[i]
+      const videos = stageResults[i].videos
       if (videos.length === 0) return null
       const avg = Math.floor(videos.reduce((s, v) => s + v.viewCount, 0) / videos.length)
       const top = videos[0]
@@ -343,14 +383,92 @@ export async function mapAudienceJourney(topic: string) {
 }
 
 // ---------------------------------------------------------------------------
-// 5. outliers
+// 5. shorts-search (for idea format research)
+// ---------------------------------------------------------------------------
+
+/** Parse ISO 8601 duration (e.g. "PT1M30S") to seconds */
+function parseDurationSeconds(iso: string): number {
+  const m = iso.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/)
+  if (!m) return 0
+  return (parseInt(m[1] ?? '0') * 3600) + (parseInt(m[2] ?? '0') * 60) + parseInt(m[3] ?? '0')
+}
+
+export async function searchShortsForIdea(keywords: string[]) {
+  const allRaw: RawVideo[] = []
+  const seen = new Set<string>()
+
+  // Last 60 days — we want recent formats, not stale ones
+  const sixtyDaysAgo = new Date(Date.now() - 60 * 24 * 60 * 60 * 1000).toISOString()
+
+  // #shorts biases toward actual Shorts; viewCount sort + publishedAfter = top performers recently
+  const searchResults = await Promise.all(
+    keywords.map((kw) =>
+      searchVideos(`${kw} #shorts`, {
+        maxResults: 20,
+        order: 'viewCount',
+        videoDuration: 'short',
+        publishedAfter: sixtyDaysAgo,
+      })
+    )
+  )
+
+  for (const result of searchResults) {
+    for (const video of result.videos) {
+      // Actual Shorts only: ≤ 60 seconds
+      if (parseDurationSeconds(video.duration) > 60) continue
+      // Minimum 10K views — filter out noise
+      if (video.viewCount < 10_000) continue
+      if (!seen.has(video.videoId)) {
+        seen.add(video.videoId)
+        allRaw.push(video)
+      }
+    }
+  }
+
+  if (allRaw.length === 0) return { shorts: [], keywords }
+
+  const subMap = await getChannelSubscribers(allRaw.map((v) => v.channelId))
+  const enriched = enrichWithOutlierScores(allRaw, subMap)
+
+  // Sort by outlier score — small channels with big hits = strongest format signal
+  const sorted = enriched
+    .sort((a, b) => b.outlier.score - a.outlier.score)
+    .slice(0, 15)
+
+  return {
+    keywords,
+    analyzedAt: now(),
+    shorts: sorted.map((v, i) => ({
+      rank: i + 1,
+      videoId: v.id,
+      title: v.title,
+      channel: v.channelTitle,
+      subscriberCount: v.subscriberCount,
+      channelSubscribers: v.subscriberCount.toLocaleString(),
+      viewCount: v.viewCount,
+      views: v.viewCount.toLocaleString(),
+      outlierScore: v.outlier.score,
+      outlierTier: v.outlier.tier,
+      outlierLabel: formatOutlierLabel(v.outlier.score, v.outlier.tier),
+      published: v.publishedAt,
+      url: `https://youtube.com/shorts/${v.id}`,
+      thumbnail: v.thumbnail,
+    })),
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 6. outliers
 // ---------------------------------------------------------------------------
 
 export async function findOutliers(keyword: string) {
-  const [shortsRaw, longformRaw] = await Promise.all([
+  const [shortsResult, longformResult] = await Promise.all([
     searchVideos(keyword, { maxResults: 20, videoDuration: 'short' }),
     searchVideos(keyword, { maxResults: 20, videoDuration: 'medium' }),
   ])
+
+  const shortsRaw = shortsResult.videos
+  const longformRaw = longformResult.videos
 
   async function buildOutliers(raw: RawVideo[]) {
     if (raw.length === 0) return []

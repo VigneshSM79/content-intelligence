@@ -23,7 +23,18 @@ create table if not exists content_ideas (
   validation_score int,
   status text not null default 'draft',
   notes text,
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  channel_name text,
+  source_video_id text,
+  source_url text,
+  outlier_score numeric,
+  my_angle text,
+  hook_style text,
+  format text,
+  idea_card jsonb,
+  source_platform text,
+  video_views bigint,
+  channel_subscribers bigint
 );
 
 create table if not exists weekly_plans (

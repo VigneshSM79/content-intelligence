@@ -6,7 +6,7 @@ export async function GET(request: NextRequest) {
     const status = request.nextUrl.searchParams.get('status')
 
     let query = supabase
-      .from('ideas')
+      .from('content_ideas')
       .select('*')
       .order('created_at', { ascending: false })
 
@@ -38,11 +38,14 @@ export async function POST(request: NextRequest) {
       outlier_score,
       format,
       status,
+      video_views,
+      channel_subscribers,
     } = body
 
     const { data, error } = await supabase
-      .from('ideas')
+      .from('content_ideas')
       .insert({
+        source: source_platform,
         source_platform,
         source_video_id,
         source_url,
@@ -51,6 +54,8 @@ export async function POST(request: NextRequest) {
         outlier_score,
         format,
         status,
+        video_views: video_views ?? null,
+        channel_subscribers: channel_subscribers ?? null,
       })
       .select()
       .single()
