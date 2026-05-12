@@ -492,3 +492,77 @@ export async function findOutliers(keyword: string) {
     note: "These videos broke out of their channel's gravity. Study their titles and thumbnails.",
   }
 }
+
+// ---------------------------------------------------------------------------
+// 7. discoverFeed — multi-keyword search for the AI Discover feed
+// ---------------------------------------------------------------------------
+
+export type DiscoverVideo = {
+  videoId: string
+  title: string
+  channel: string
+  channelSubscribers: string
+  subscriberCount: number
+  views: string
+  viewCount: number
+  outlierScore: string
+  outlierScoreNum: number
+  published: string
+  url: string
+  thumbnail: string
+  angle: string
+}
+
+export async function discoverFeed(
+  keywordsByAngle: Array<{ keyword: string; angle: string }>,
+  publishedAfter: string
+): Promise<DiscoverVideo[]> {
+  // Search all keywords in parallel
+  const searchResults = await Promise.all(
+    keywordsByAngle.map(({ keyword }) =>
+      searchVideos(keyword, { maxResults: 10, publishedAfter }).catch(() => ({ videos: [], nextPageToken: undefined }))
+    )
+  )
+
+  // Collect all raw videos, tagging each with its angle, deduping by videoId
+  const seen = new Set<string>()
+  const tagged: Array<RawVideo & { angle: string }> = []
+  for (let i = 0; i < searchResults.length; i++) {
+    const angle = keywordsByAngle[i].angle
+    for (const video of searchResults[i].videos) {
+      if (!seen.has(video.videoId)) {
+        seen.add(video.videoId)
+        tagged.push({ ...video, angle })
+      }
+    }
+  }
+
+  if (tagged.length === 0) return []
+
+  // Single batch subscriber lookup for all unique channels
+  const uniqueChannelIds = [...new Set(tagged.map(v => v.channelId))]
+  const subMap = await getChannelSubscribers(uniqueChannelIds)
+
+  // Enrich with outlier scores and sort descending
+  return tagged
+    .map(v => {
+      const subscribers = subMap[v.channelId] ?? 0
+      const outlier = calculateOutlierScore(v.viewCount, subscribers)
+      return {
+        videoId: v.videoId,
+        title: v.title,
+        channel: v.channelTitle,
+        channelSubscribers: subscribers.toLocaleString(),
+        subscriberCount: subscribers,
+        views: v.viewCount.toLocaleString(),
+        viewCount: v.viewCount,
+        outlierScore: formatOutlierLabel(outlier.score, outlier.tier),
+        outlierScoreNum: outlier.score,
+        published: v.publishedAt,
+        url: `https://youtube.com/watch?v=${v.videoId}`,
+        thumbnail: v.thumbnail,
+        angle: v.angle,
+      }
+    })
+    .sort((a, b) => b.outlierScoreNum - a.outlierScoreNum)
+}
