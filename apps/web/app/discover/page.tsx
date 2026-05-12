@@ -153,6 +153,59 @@ function SkeletonRow() {
 }
 
 // ---------------------------------------------------------------------------
+// Title highlight
+// ---------------------------------------------------------------------------
+
+function getSegments(text: string, tokens: string[]): Array<{ text: string; match: boolean }> {
+  if (tokens.length === 0) return [{ text, match: false }];
+  const lower = text.toLowerCase();
+  const ranges: [number, number][] = [];
+  for (const token of tokens) {
+    let pos = 0;
+    while (true) {
+      const idx = lower.indexOf(token, pos);
+      if (idx === -1) break;
+      ranges.push([idx, idx + token.length]);
+      pos = idx + 1;
+    }
+  }
+  if (ranges.length === 0) return [{ text, match: false }];
+  ranges.sort((a, b) => a[0] - b[0]);
+  const merged: [number, number][] = [ranges[0]];
+  for (let i = 1; i < ranges.length; i++) {
+    const last = merged[merged.length - 1];
+    if (ranges[i][0] <= last[1]) last[1] = Math.max(last[1], ranges[i][1]);
+    else merged.push(ranges[i]);
+  }
+  const out: Array<{ text: string; match: boolean }> = [];
+  let cur = 0;
+  for (const [s, e] of merged) {
+    if (cur < s) out.push({ text: text.slice(cur, s), match: false });
+    out.push({ text: text.slice(s, e), match: true });
+    cur = e;
+  }
+  if (cur < text.length) out.push({ text: text.slice(cur), match: false });
+  return out;
+}
+
+function HighlightText({ text, tokens }: { text: string; tokens: string[] }) {
+  const segments = getSegments(text, tokens);
+  return (
+    <>
+      {segments.map((seg, i) =>
+        seg.match ? (
+          <mark key={i} className="bg-cyan-500/25 text-cyan-200 rounded-sm not-italic font-semibold" style={{ backgroundColor: undefined }}>
+            {seg.text}
+          </mark>
+        ) : (
+          <span key={i}>{seg.text}</span>
+        )
+      )}
+    </>
+  );
+}
+
+// ---------------------------------------------------------------------------
 // Main page
 // ---------------------------------------------------------------------------
 
@@ -162,6 +215,7 @@ export default function DiscoverPage() {
   const [minOutlier, setMinOutlier] = useState<MinOutlier>(0);
   const [format,     setFormat]     = useState<FormatFilter>("all");
   const [sortDir,    setSortDir]    = useState<SortDir>("desc");
+  const [search,     setSearch]     = useState("");
 
   const [videos,      setVideos]      = useState<DiscoverVideo[]>([]);
   const [loading,     setLoading]     = useState(true);
@@ -205,9 +259,16 @@ export default function DiscoverPage() {
     setLoadingMore(false);
   }
 
+  const searchTokens = search.trim().toLowerCase().split(/\s+/).filter(Boolean);
+
   const processed = [...videos]
     .filter(v => minOutlier === 0 || v.outlierScoreNum >= minOutlier)
     .filter(v => format === "all" || v.format === format)
+    .filter(v => {
+      if (searchTokens.length === 0) return true;
+      const title = v.title.toLowerCase();
+      return searchTokens.every(token => title.includes(token));
+    })
     .sort((a, b) =>
       sortDir === "desc" ? b.outlierScoreNum - a.outlierScoreNum : a.outlierScoreNum - b.outlierScoreNum
     );
@@ -260,6 +321,39 @@ export default function DiscoverPage() {
           <Pill value={3 as MinOutlier} active={minOutlier === 3} onClick={setMinOutlier}>3x+</Pill>
           <Pill value={5 as MinOutlier} active={minOutlier === 5} onClick={setMinOutlier}>5x+</Pill>
         </div>
+      </div>
+
+      {/* Search bar */}
+      <div className="px-6 py-3 border-b border-white/[0.04]">
+        <div className="relative">
+          <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-600 pointer-events-none" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
+          </svg>
+          <input
+            type="text"
+            placeholder="Filter by title — e.g. AGI, GPT-5, prompt engineering"
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            className="w-full bg-white/[0.04] border border-white/[0.08] rounded-xl pl-9 pr-9 py-2.5 text-sm text-white placeholder:text-gray-600 focus:outline-none focus:ring-1 focus:ring-cyan-500/50 focus:border-cyan-500/50 transition-all"
+          />
+          {search && (
+            <button
+              type="button"
+              onClick={() => setSearch("")}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-600 hover:text-gray-300 transition-colors text-lg leading-none"
+            >
+              ×
+            </button>
+          )}
+        </div>
+        {search && searchTokens.length > 0 && (
+          <p className="text-[11px] text-gray-600 mt-1.5 pl-1">
+            {processed.length} result{processed.length !== 1 ? "s" : ""} for{" "}
+            {searchTokens.map((t, i) => (
+              <span key={i} className="text-cyan-500 font-medium">&ldquo;{t}&rdquo;{i < searchTokens.length - 1 ? " + " : ""}</span>
+            ))}
+          </p>
+        )}
       </div>
 
       {/* Content area */}
@@ -334,7 +428,7 @@ export default function DiscoverPage() {
                         rel="noopener noreferrer"
                         className="text-[13px] font-semibold text-gray-100 hover:text-white transition-colors line-clamp-2 leading-snug"
                       >
-                        {video.title}
+                        <HighlightText text={video.title} tokens={searchTokens} />
                       </a>
                       {/* Mobile: compact meta row */}
                       <div className="sm:hidden flex flex-wrap items-center gap-2 mt-1.5">
