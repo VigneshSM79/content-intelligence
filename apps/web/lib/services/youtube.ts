@@ -1,5 +1,5 @@
 import { google } from 'googleapis'
-import { calculateOutlierScore, type VideoResult } from '@ci/shared'
+import { calculateOutlierScore, type VideoResult } from '@ai-signal/shared'
 
 // ---------------------------------------------------------------------------
 // Client

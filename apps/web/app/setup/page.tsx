@@ -1147,11 +1147,11 @@ export default function SetupPage() {
         {/* Header */}
         <div className="mb-8">
           <div className="flex items-center gap-2.5 mb-6">
-            <div className="w-7 h-7 rounded-lg bg-blue-600 flex items-center justify-center text-xs font-bold text-white">
-              CI
+            <div className="w-7 h-7 rounded-lg bg-cyan-500 flex items-center justify-center text-xs font-bold text-white">
+              AS
             </div>
             <span className="font-semibold text-sm tracking-tight text-slate-800">
-              Content Intel
+              AI Signal
             </span>
           </div>
           <h1 className="text-2xl font-bold text-slate-900 tracking-tight">

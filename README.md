@@ -1,46 +1,58 @@
-# YouTube Outlier Finder
+# AI Signal
 
-  Discover what's actually working on YouTube in any niche. Enter a topic, get back the videos that are significantly outperforming their channel's average — the ones worth paying attention to.
+**Daily intelligence on AI content.** Track what's blowing up across AI news, money-making, tutorials, and culture on YouTube. Save ideas, write scripts.
 
-  ## The Problem
+## What It Does
 
-  Most creators guess what to make. The creators who grow fast study outlier videos — content that punches way above its channel's normal viewcount. Finding these manually takes hours.
+AI Signal is a content intelligence tool built specifically for creators in the AI space. It surfaces the highest-outlier YouTube videos across four AI content angles — so you always know what's working right now.
 
-  ## What It Does
+**Four content angles:**
+- **News & Releases** — model launches, product announcements, research breakthroughs
+- **Money** — AI side hustles, agencies, automation businesses, tool reviews
+- **Tutorials** — agent building, prompt engineering, tool walkthroughs
+- **Culture** — debates, viral moments, community discourse
 
-  Enter any topic or niche and the app:
-  1. Searches YouTube for relevant videos
-  2. Scores each video using an **Outlier Algorithm** — compares view count against the channel's subscriber base to find overperformers
-  3. Surfaces the videos with the highest outlier scores — these are the formats and topics the algorithm is actively pushing
+**Outlier scoring:** every video is scored by comparing its views against the channel's subscriber count. A 10x outlier on a 20k-sub channel is a stronger signal than a million-view video from MrBeast.
 
-  ## Tech Stack
+## Tech Stack
 
-  | Layer | Technology |
-  |-------|-----------|
-  | Frontend | Next.js, shadcn/ui, TypeScript |
-  | Backend | Hono, TypeScript |
-  | Database | Supabase |
-  | APIs | YouTube Data API v3 |
-  | Monorepo | pnpm workspaces |
+| Layer | Technology |
+|-------|-----------|
+| Frontend | Next.js 16, TypeScript, Tailwind CSS |
+| Backend | Next.js API Routes, TypeScript |
+| Database | SQLite (Drizzle ORM) |
+| AI | Gemini 2.5 Flash Lite |
+| Data | YouTube Data API v3 |
+| Monorepo | pnpm workspaces |
 
-  ## Getting Started
+## Getting Started
 
-  ```bash
-  # Install dependencies
-  pnpm install
+```bash
+# Install dependencies
+pnpm install
 
-  # Set up environment variables
-  cp .env.example .env
-  # Add your YouTube Data API v3 key
+# Set environment variables
+YOUTUBE_API_KEY=your_key_here
+GEMINI_API_KEY=your_key_here
 
-  # Run development server
-  pnpm dev
+# Run development server
+pnpm dev
+```
 
-  Project Structure
+Open `http://localhost:3000` — lands on the Discover feed.
 
-  apps/web/          # Next.js frontend
-  packages/shared/   # Shared types and utilities
+## Project Structure
 
-  Built By
+```
+apps/web/          # Next.js frontend + API routes
+packages/shared/   # Shared types and utilities (outlier scoring)
+```
 
-  https://vigneshsm.com — AI-powered apps developer
+## Roadmap (V2)
+
+- Hacker News AI front page integration
+- arXiv cs.AI / cs.LG paper feed
+- Product Hunt AI category
+- X/Twitter AI account monitoring
+- AI newsletter RSS feeds (Ben's Bites, TLDR AI)
+- GitHub trending AI repos

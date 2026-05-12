@@ -14,8 +14,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Content Intel",
-  description: "Content intelligence platform for YouTube & Instagram creators",
+  title: "AI Signal",
+  description: "Daily intelligence on AI content — track what's blowing up across AI news, tools, business, and culture on YouTube.",
 };
 
 const navLinks = [
@@ -43,11 +43,11 @@ export default function RootLayout({
           {/* Logo */}
           <div className="px-5 py-5 border-b border-white/[0.06]">
             <div className="flex items-center gap-2.5">
-              <div className="w-7 h-7 rounded-lg bg-indigo-500 flex items-center justify-center text-xs font-bold text-white">
-                CI
+              <div className="w-7 h-7 rounded-lg bg-cyan-500 flex items-center justify-center text-xs font-bold text-white">
+                AS
               </div>
               <span className="font-semibold text-sm tracking-tight text-white">
-                Content Intel
+                AI Signal
               </span>
             </div>
           </div>
@@ -71,7 +71,7 @@ export default function RootLayout({
 
           {/* Footer */}
           <div className="px-5 py-4 border-t border-white/[0.06]">
-            <p className="text-[11px] text-gray-600">v1.0 · Creator Suite</p>
+            <p className="text-[11px] text-gray-600">v1.0 · AI Signal</p>
           </div>
         </aside>
 

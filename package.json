@@ -1,10 +1,10 @@
 {
-  "name": "content-intelligence",
+  "name": "ai-signal",
   "private": true,
   "scripts": {
-    "dev": "pnpm --filter @ci/web dev",
-    "build": "pnpm --filter @ci/web build",
-    "db:push": "pnpm --filter @ci/web drizzle-kit push"
+    "dev": "pnpm --filter @ai-signal/web dev",
+    "build": "pnpm --filter @ai-signal/web build",
+    "db:push": "pnpm --filter @ai-signal/web drizzle-kit push"
   },
   "engines": {
     "node": ">=20"
