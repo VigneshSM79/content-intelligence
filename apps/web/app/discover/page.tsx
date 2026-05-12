@@ -9,24 +9,20 @@ import type { DiscoverVideo } from "@/lib/services/youtube";
 // Types
 // ---------------------------------------------------------------------------
 
-type AngleFilter = "all" | AIAngle;
+type AngleFilter  = "all" | AIAngle;
 type WindowFilter = "7d" | "30d";
-type MinOutlier = 0 | 2 | 3 | 5;
+type MinOutlier   = 0 | 2 | 3 | 5;
+type FormatFilter = "all" | "short" | "longform";
+type SortDir      = "asc" | "desc";
 
 // ---------------------------------------------------------------------------
-// Small UI components
+// Small UI helpers
 // ---------------------------------------------------------------------------
 
 function Pill<T extends string | number>({
-  value,
-  active,
-  onClick,
-  children,
+  value, active, onClick, children,
 }: {
-  value: T;
-  active: boolean;
-  onClick: (v: T) => void;
-  children: React.ReactNode;
+  value: T; active: boolean; onClick: (v: T) => void; children: React.ReactNode;
 }) {
   return (
     <button
@@ -50,24 +46,21 @@ function AngleBadge({ angle }: { angle: string }) {
     tutorials: "bg-amber-500/20 text-amber-300",
     culture:   "bg-purple-500/20 text-purple-300",
   };
-  const label = ANGLE_LABELS[angle as AIAngle] ?? angle;
-  const icon  = ANGLE_ICONS[angle as AIAngle] ?? "";
   return (
     <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${colors[angle] ?? "bg-gray-500/20 text-gray-300"}`}>
-      {icon} {label}
+      {ANGLE_ICONS[angle as AIAngle] ?? ""} {ANGLE_LABELS[angle as AIAngle] ?? angle}
     </span>
   );
 }
 
 function OutlierBadge({ score }: { score: string }) {
-  if (!score) return null;
   const upper = score.toUpperCase();
   if (upper.includes("MASSIVE"))
-    return <span className="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold bg-emerald-500/20 text-emerald-300">MASSIVE</span>;
+    return <span className="rounded-full px-2 py-0.5 text-[10px] font-semibold bg-emerald-500/20 text-emerald-300">MASSIVE</span>;
   if (upper.includes("STRONG"))
-    return <span className="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold bg-blue-500/20 text-blue-300">STRONG</span>;
+    return <span className="rounded-full px-2 py-0.5 text-[10px] font-semibold bg-blue-500/20 text-blue-300">STRONG</span>;
   if (upper.includes("OUTLIER"))
-    return <span className="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold bg-amber-500/20 text-amber-300">OUTLIER</span>;
+    return <span className="rounded-full px-2 py-0.5 text-[10px] font-semibold bg-amber-500/20 text-amber-300">OUTLIER</span>;
   return null;
 }
 
@@ -126,16 +119,18 @@ function SkeletonRow() {
 // ---------------------------------------------------------------------------
 
 export default function DiscoverPage() {
-  const [angle, setAngle]       = useState<AngleFilter>("all");
-  const [window, setWindow]     = useState<WindowFilter>("7d");
+  const [angle,      setAngle]      = useState<AngleFilter>("all");
+  const [window,     setWindow]     = useState<WindowFilter>("7d");
   const [minOutlier, setMinOutlier] = useState<MinOutlier>(0);
+  const [format,     setFormat]     = useState<FormatFilter>("all");
+  const [sortDir,    setSortDir]    = useState<SortDir>("desc");
 
-  const [videos, setVideos]     = useState<DiscoverVideo[]>([]);
-  const [loading, setLoading]   = useState(true);
-  const [error, setError]       = useState<string | null>(null);
+  const [videos,      setVideos]      = useState<DiscoverVideo[]>([]);
+  const [loading,     setLoading]     = useState(true);
+  const [error,       setError]       = useState<string | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
-  const [limit, setLimit]       = useState(50);
-  const [hasMore, setHasMore]   = useState(false);
+  const [limit,       setLimit]       = useState(50);
+  const [hasMore,     setHasMore]     = useState(false);
 
   const { getState, save } = useSaveIdea();
 
@@ -157,7 +152,6 @@ export default function DiscoverPage() {
     }
   }, []);
 
-  // Initial load
   useEffect(() => {
     setLoading(true);
     setLimit(50);
@@ -173,14 +167,20 @@ export default function DiscoverPage() {
     setLoadingMore(false);
   }
 
-  function handleAngle(a: AngleFilter) {
-    setAngle(a);
-    setMinOutlier(0);
+  function handleAngle(a: AngleFilter) { setAngle(a); setMinOutlier(0); }
+
+  function toggleSort() {
+    setSortDir(d => d === "desc" ? "asc" : "desc");
   }
 
-  const filtered = minOutlier > 0
-    ? videos.filter(v => v.outlierScoreNum >= minOutlier)
-    : videos;
+  // Client-side filters + sort — no re-fetch
+  const processed = [...videos]
+    .filter(v => minOutlier === 0 || v.outlierScoreNum >= minOutlier)
+    .filter(v => format === "all" || v.format === format)
+    .sort((a, b) => sortDir === "desc"
+      ? b.outlierScoreNum - a.outlierScoreNum
+      : a.outlierScoreNum - b.outlierScoreNum
+    );
 
   return (
     <div className="flex flex-col h-full">
@@ -191,7 +191,7 @@ export default function DiscoverPage() {
       </div>
 
       {/* Filter strip */}
-      <div className="px-6 py-3 border-b border-white/[0.06] flex flex-wrap gap-x-6 gap-y-2 items-center bg-gray-950">
+      <div className="px-6 py-3 border-b border-white/[0.06] flex flex-wrap gap-x-6 gap-y-2 items-center bg-gray-950 sticky top-0 z-10">
         {/* Angle */}
         <div className="flex items-center gap-1.5 flex-wrap">
           <span className="text-[10px] uppercase tracking-widest text-gray-500 font-semibold shrink-0">Angle</span>
@@ -203,16 +203,24 @@ export default function DiscoverPage() {
           ))}
         </div>
 
+        {/* Format */}
+        <div className="flex items-center gap-1.5">
+          <span className="text-[10px] uppercase tracking-widest text-gray-500 font-semibold shrink-0">Format</span>
+          <Pill value={"all" as FormatFilter}     active={format === "all"}     onClick={setFormat}>All</Pill>
+          <Pill value={"short" as FormatFilter}   active={format === "short"}   onClick={setFormat}>Shorts</Pill>
+          <Pill value={"longform" as FormatFilter} active={format === "longform"} onClick={setFormat}>Long-form</Pill>
+        </div>
+
         {/* Time window */}
         <div className="flex items-center gap-1.5">
           <span className="text-[10px] uppercase tracking-widest text-gray-500 font-semibold shrink-0">Window</span>
-          <Pill value={"7d" as WindowFilter} active={window === "7d"} onClick={setWindow}>7 days</Pill>
+          <Pill value={"7d" as WindowFilter}  active={window === "7d"}  onClick={setWindow}>7 days</Pill>
           <Pill value={"30d" as WindowFilter} active={window === "30d"} onClick={setWindow}>30 days</Pill>
         </div>
 
         {/* Min outlier */}
         <div className="flex items-center gap-1.5">
-          <span className="text-[10px] uppercase tracking-widest text-gray-500 font-semibold shrink-0">Outlier</span>
+          <span className="text-[10px] uppercase tracking-widest text-gray-500 font-semibold shrink-0">Min Outlier</span>
           <Pill value={0 as MinOutlier} active={minOutlier === 0} onClick={setMinOutlier}>All</Pill>
           <Pill value={2 as MinOutlier} active={minOutlier === 2} onClick={setMinOutlier}>2x+</Pill>
           <Pill value={3 as MinOutlier} active={minOutlier === 3} onClick={setMinOutlier}>3x+</Pill>
@@ -234,48 +242,58 @@ export default function DiscoverPage() {
           </div>
         )}
 
-        {!loading && !error && filtered.length === 0 && (
+        {!loading && !error && processed.length === 0 && (
           <div className="flex flex-col items-center justify-center py-24 text-center px-6">
             <p className="text-gray-500 text-sm">No videos match these filters.</p>
-            <p className="text-gray-600 text-xs mt-1">Try lowering the Min Outlier filter or switching to 30 days.</p>
+            <p className="text-gray-600 text-xs mt-1">Try widening the filters or switching to 30 days.</p>
           </div>
         )}
 
-        {!loading && filtered.length > 0 && (
+        {!loading && processed.length > 0 && (
           <>
+            {/* Result count */}
+            <div className="px-4 py-2 border-b border-white/[0.04] flex items-center justify-between">
+              <span className="text-[11px] text-gray-600">{processed.length} videos</span>
+            </div>
+
             {/* Column headers — desktop */}
-            <div className="hidden sm:grid grid-cols-[80px_1fr_130px_80px_auto_44px] gap-3 items-center px-4 py-2 border-b border-white/[0.04]">
-              <span className="text-[10px] font-semibold text-gray-600 uppercase tracking-wide"></span>
+            <div className="hidden sm:grid grid-cols-[80px_1fr_130px_80px_110px_auto_44px] gap-3 items-center px-4 py-2 border-b border-white/[0.04]">
+              <span />
               <span className="text-[10px] font-semibold text-gray-600 uppercase tracking-wide">Video</span>
               <span className="text-[10px] font-semibold text-gray-600 uppercase tracking-wide">Channel</span>
               <span className="text-[10px] font-semibold text-gray-600 uppercase tracking-wide text-right">Views</span>
+              {/* Sortable Outlier header */}
+              <button
+                type="button"
+                onClick={toggleSort}
+                className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-cyan-400 hover:text-cyan-300 transition-colors"
+              >
+                Outlier
+                <span className="text-[10px]">{sortDir === "desc" ? "↓" : "↑"}</span>
+              </button>
               <span className="text-[10px] font-semibold text-gray-600 uppercase tracking-wide">Angle</span>
-              <span></span>
+              <span />
             </div>
 
             <div className="divide-y divide-white/[0.04]">
-              {filtered.map(video => {
+              {processed.map(video => {
                 const state = getState(video.videoId);
                 return (
                   <div
                     key={video.videoId}
-                    className="grid grid-cols-[80px_1fr_44px] sm:grid-cols-[80px_1fr_130px_80px_auto_44px] gap-3 items-center px-4 py-3 hover:bg-white/[0.02] transition-colors"
+                    className="grid grid-cols-[80px_1fr_44px] sm:grid-cols-[80px_1fr_130px_80px_110px_auto_44px] gap-3 items-center px-4 py-3 hover:bg-white/[0.02] transition-colors"
                   >
                     {/* Thumbnail */}
                     <a href={video.url} target="_blank" rel="noopener noreferrer" className="shrink-0">
                       {video.thumbnail ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={video.thumbnail}
-                          alt=""
-                          className="w-20 h-12 object-cover rounded-md bg-white/[0.06]"
-                        />
+                        <img src={video.thumbnail} alt="" className="w-20 h-12 object-cover rounded-md bg-white/[0.06]" />
                       ) : (
                         <div className="w-20 h-12 rounded-md bg-white/[0.06] flex items-center justify-center text-gray-600 text-xs">▶</div>
                       )}
                     </a>
 
-                    {/* Title + meta */}
+                    {/* Title + mobile meta */}
                     <div className="min-w-0">
                       <a
                         href={video.url}
@@ -285,11 +303,10 @@ export default function DiscoverPage() {
                       >
                         {video.title}
                       </a>
-                      {/* Mobile: channel + views + badges inline */}
                       <div className="sm:hidden flex flex-wrap items-center gap-1.5 mt-1">
                         <span className="text-[11px] text-gray-500">{video.channel}</span>
                         <span className="text-[11px] text-gray-600">·</span>
-                        <span className="text-[11px] text-gray-500">{video.views} views</span>
+                        <span className="text-[11px] text-gray-500">{video.views}</span>
                         <OutlierBadge score={video.outlierScore} />
                         <AngleBadge angle={video.angle} />
                       </div>
@@ -301,13 +318,18 @@ export default function DiscoverPage() {
                       <p className="text-[11px] text-gray-600">{video.channelSubscribers} subs</p>
                     </div>
 
-                    {/* Views + outlier — desktop */}
-                    <div className="hidden sm:flex flex-col items-end gap-1">
-                      <span className="text-xs font-medium text-gray-300 tabular-nums">{video.views}</span>
+                    {/* Views — desktop */}
+                    <p className="hidden sm:block text-xs font-medium text-gray-300 text-right tabular-nums">{video.views}</p>
+
+                    {/* Outlier score — desktop (sortable column) */}
+                    <div className="hidden sm:flex flex-col gap-0.5">
+                      <span className="text-xs font-semibold text-gray-200 tabular-nums">
+                        {Math.round(video.outlierScoreNum * 10) / 10}x
+                      </span>
                       <OutlierBadge score={video.outlierScore} />
                     </div>
 
-                    {/* Angle badge — desktop */}
+                    {/* Angle — desktop */}
                     <div className="hidden sm:flex items-center">
                       <AngleBadge angle={video.angle} />
                     </div>
@@ -331,7 +353,6 @@ export default function DiscoverPage() {
               })}
             </div>
 
-            {/* Load more */}
             {hasMore && (
               <div className="px-4 py-4">
                 <button

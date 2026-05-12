@@ -511,6 +511,7 @@ export type DiscoverVideo = {
   url: string
   thumbnail: string
   angle: string
+  format: 'short' | 'longform'
 }
 
 export async function discoverFeed(
@@ -562,6 +563,7 @@ export async function discoverFeed(
         url: `https://youtube.com/watch?v=${v.videoId}`,
         thumbnail: v.thumbnail,
         angle: v.angle,
+        format: (parseDurationSeconds(v.duration) <= 60 ? 'short' : 'longform') as 'short' | 'longform',
       }
     })
     .sort((a, b) => b.outlierScoreNum - a.outlierScoreNum)
