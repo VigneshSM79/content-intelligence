@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabase } from '@/lib/db'
 
+const DEFAULT_HYPOTHESIS = "Help AI creators ship faster by surfacing what's working on YouTube this week across news, money, tutorials, and culture."
+
 export async function GET() {
   try {
     const { data, error } = await supabase
@@ -11,7 +13,14 @@ export async function GET() {
 
     if (error) throw error
 
-    return NextResponse.json(data)
+    if (!data) {
+      return NextResponse.json({ page_hypothesis: DEFAULT_HYPOTHESIS })
+    }
+
+    return NextResponse.json({
+      ...data,
+      page_hypothesis: data.page_hypothesis || DEFAULT_HYPOTHESIS,
+    })
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err)
     console.error('[GET /api/setup/audience]', err)

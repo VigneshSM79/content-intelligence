@@ -718,14 +718,13 @@ export default function IdeasPage() {
                   No ideas saved yet
                 </p>
                 <p className="text-slate-400 text-xs mt-1 mb-4">
-                  Find outlier videos in Setup and save the ones that inspire
-                  you.
+                  Browse the Discover feed and save videos that inspire you.
                 </p>
                 <Link
-                  href="/setup"
+                  href="/discover"
                   className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium transition-colors"
                 >
-                  Go to Setup
+                  Go to Discover
                 </Link>
               </>
             ) : (
