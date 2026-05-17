@@ -6,3 +6,4 @@ dist/
 data/
 .next/
 *.db
+.claude/

@@ -39,32 +39,39 @@ export default function WritePage() {
     }
   }
 
-  if (loading) {
+  function PageHeader({ num, title, subtitle }: { num: string; title: string; subtitle: string }) {
     return (
-      <div className="p-8 max-w-3xl">
-        <div className="h-8 w-48 bg-gray-900 rounded animate-pulse" />
+      <div className="mb-6">
+        <div className="flex items-center gap-2.5 mb-1.5">
+          <span className="font-mono text-[10px] text-muted-foreground uppercase tracking-[0.2em]">{num} · Studio</span>
+          <span className="h-px flex-1 bg-border max-w-[80px]" />
+        </div>
+        <h1 className="font-display text-[28px] font-medium text-foreground tracking-tight">{title}</h1>
+        <p className="text-sm text-muted-foreground mt-2">{subtitle}</p>
       </div>
     );
   }
 
-  // If no hypothesis set, show the prompt
+  if (loading) {
+    return (
+      <div className="p-8 max-w-3xl">
+        <div className="h-8 w-48 bg-muted rounded animate-pulse" />
+      </div>
+    );
+  }
+
   if (!hypothesis) {
     return (
       <div className="p-8 max-w-3xl">
-        <div className="mb-6">
-          <h1 className="text-2xl font-semibold text-white">Write</h1>
-          <p className="text-sm text-gray-400 mt-1">
-            Script studio for your content ideas.
-          </p>
-        </div>
+        <PageHeader num="03" title="Write" subtitle="Script studio for your content ideas." />
 
-        <Card className="bg-gray-900 border-0 ring-1 ring-white/[0.07]">
+        <Card className="bg-card border border-border">
           <CardContent className="p-6 space-y-5">
             <div>
-              <h2 className="text-lg font-semibold text-white mb-1">
+              <h2 className="text-lg font-semibold text-foreground mb-1 font-display tracking-tight">
                 First, define your Page Hypothesis
               </h2>
-              <p className="text-sm text-gray-400">
+              <p className="text-sm text-muted-foreground">
                 What is the big idea your channel is built around? This anchors
                 every script we help you write — so the content stays on-message
                 instead of being generic.
@@ -76,13 +83,13 @@ export default function WritePage() {
               onChange={(e) => setDraft(e.target.value)}
               placeholder="e.g. I'm building an app to fix phone addiction and documenting everything in public"
               rows={4}
-              className="w-full rounded-lg bg-gray-800 border border-white/[0.07] text-sm text-gray-200 placeholder:text-gray-600 px-3 py-3 resize-none focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              className="w-full rounded-md bg-background border border-border text-sm text-foreground placeholder:text-muted-foreground px-3 py-3 resize-none focus:outline-none focus:ring-2 focus:ring-foreground/20 focus:border-foreground/40"
             />
 
             <Button
               onClick={handleSave}
               disabled={!draft.trim() || saving}
-              className="h-10 px-5 bg-indigo-600 hover:bg-indigo-500 text-white font-medium disabled:opacity-40"
+              className="h-10 px-5 bg-foreground hover:bg-foreground/90 text-background font-medium disabled:opacity-40"
             >
               {saving ? "Saving..." : "Save & Continue"}
             </Button>
@@ -92,49 +99,42 @@ export default function WritePage() {
     );
   }
 
-  // Hypothesis is set — show the script studio placeholder
   return (
     <div className="p-8 max-w-3xl">
-      <div className="mb-6">
-        <h1 className="text-2xl font-semibold text-white">Write</h1>
-        <p className="text-sm text-gray-400 mt-1">
-          Script studio for your content ideas.
-        </p>
-      </div>
+      <PageHeader num="03" title="Write" subtitle="Script studio for your content ideas." />
 
-      {/* Show current hypothesis */}
-      <Card className="bg-gray-900 border-0 ring-1 ring-white/[0.07] mb-6">
+      <Card className="bg-card border border-border mb-6">
         <CardContent className="p-4">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="text-[11px] font-medium text-gray-500 uppercase tracking-wide mb-1">
+              <p className="font-mono text-[10px] font-semibold text-muted-foreground uppercase tracking-[0.18em] mb-1.5">
                 Page Hypothesis
               </p>
-              <p className="text-sm text-gray-300">{hypothesis}</p>
+              <p className="text-sm text-foreground/90 leading-relaxed">{hypothesis}</p>
             </div>
             <button
               onClick={() => {
                 setDraft(hypothesis);
                 setHypothesis("");
               }}
-              className="text-[11px] text-gray-500 hover:text-gray-300 transition-colors shrink-0"
+              className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground hover:text-foreground transition-colors shrink-0"
             >
               Edit
             </button>
           </div>
           {saved && (
-            <p className="text-[11px] text-emerald-400 mt-2">Saved!</p>
+            <p className="text-[11px] text-emerald-300 mt-2">Saved!</p>
           )}
         </CardContent>
       </Card>
 
-      <Card className="bg-gray-900 border-0 ring-1 ring-white/[0.07]">
+      <Card className="bg-card border border-border">
         <CardContent className="py-16 text-center">
           <div className="text-4xl mb-4 opacity-30">&#9997;&#65039;</div>
-          <p className="text-gray-400 text-sm font-medium">
+          <p className="text-foreground text-sm font-medium">
             Script studio coming soon
           </p>
-          <p className="text-gray-600 text-xs mt-1">
+          <p className="text-muted-foreground text-xs mt-1">
             Pick an idea from My Ideas and generate a script anchored to your
             hypothesis.
           </p>

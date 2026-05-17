@@ -48,10 +48,10 @@ const STATUS_OPTIONS = ["saved", "planned", "filming", "published"] as const;
 type StatusFilter = "all" | (typeof STATUS_OPTIONS)[number];
 
 const STATUS_COLORS: Record<string, string> = {
-  saved: "bg-gray-100 text-gray-600",
-  planned: "bg-blue-100 text-blue-700",
-  filming: "bg-amber-100 text-amber-700",
-  published: "bg-emerald-100 text-emerald-700",
+  saved:     "bg-muted text-muted-foreground ring-1 ring-inset ring-border",
+  planned:   "bg-blue-500/15 text-blue-300 ring-1 ring-inset ring-blue-500/25",
+  filming:   "bg-amber-500/15 text-amber-300 ring-1 ring-inset ring-amber-500/25",
+  published: "bg-emerald-500/15 text-emerald-300 ring-1 ring-inset ring-emerald-500/25",
 };
 
 // ---------------------------------------------------------------------------
@@ -64,20 +64,20 @@ function OutlierBadge({ score }: { score: number | null }) {
   let cls: string;
   if (score >= 20) {
     label = `${score}x MASSIVE`;
-    cls = "bg-emerald-100 text-emerald-700";
+    cls = "bg-emerald-500/15 text-emerald-300 ring-1 ring-inset ring-emerald-500/25";
   } else if (score >= 5) {
     label = `${score}x STRONG`;
-    cls = "bg-blue-100 text-blue-700";
+    cls = "bg-blue-500/15 text-blue-300 ring-1 ring-inset ring-blue-500/25";
   } else if (score >= 2) {
     label = `${score}x OUTLIER`;
-    cls = "bg-amber-100 text-amber-700";
+    cls = "bg-amber-500/15 text-amber-300 ring-1 ring-inset ring-amber-500/25";
   } else {
     label = `${score}x`;
-    cls = "bg-gray-100 text-gray-600";
+    cls = "bg-muted text-muted-foreground ring-1 ring-inset ring-border";
   }
   return (
     <span
-      className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold ${cls}`}
+      className={`inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.06em] font-semibold ${cls}`}
     >
       {label}
     </span>
@@ -134,7 +134,7 @@ function SkeletonCards() {
       {Array.from({ length: 3 }).map((_, i) => (
         <div
           key={i}
-          className="h-28 rounded-xl bg-gray-100 animate-pulse"
+          className="h-28 rounded-md bg-muted animate-pulse"
           style={{ opacity: 1 - i * 0.25 }}
         />
       ))}
@@ -164,12 +164,12 @@ function sortIdeas(ideas: Idea[], sortBy: SortKey): Idea[] {
 
 function ShortOutlierBadge({ score, tier }: { score: number; tier: string }) {
   const rounded = Math.round(score * 10) / 10;
-  let cls = "bg-gray-100 text-gray-600";
-  if (tier === "MASSIVE") cls = "bg-emerald-100 text-emerald-700";
-  else if (tier === "STRONG") cls = "bg-blue-100 text-blue-700";
-  else if (tier === "OUTLIER") cls = "bg-amber-100 text-amber-700";
+  let cls = "bg-muted text-muted-foreground ring-1 ring-inset ring-border";
+  if (tier === "MASSIVE") cls = "bg-emerald-500/15 text-emerald-300 ring-1 ring-inset ring-emerald-500/25";
+  else if (tier === "STRONG") cls = "bg-blue-500/15 text-blue-300 ring-1 ring-inset ring-blue-500/25";
+  else if (tier === "OUTLIER") cls = "bg-amber-500/15 text-amber-300 ring-1 ring-inset ring-amber-500/25";
   return (
-    <span className={`inline-flex items-center rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${cls}`}>
+    <span className={`inline-flex items-center rounded-md px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.06em] font-semibold ${cls}`}>
       {rounded}x {tier}
     </span>
   );
@@ -178,19 +178,19 @@ function ShortOutlierBadge({ score, tier }: { score: number; tier: string }) {
 function ShortsRow({ shorts, keywords }: { shorts: ShortResult[]; keywords: string[] }) {
   if (shorts.length === 0) {
     return (
-      <div className="text-xs text-slate-400 py-3 text-center">
+      <div className="text-xs text-muted-foreground py-3 text-center">
         No Shorts found for: {keywords.join(", ")}
       </div>
     );
   }
 
   return (
-    <div className="mt-3 border-t border-gray-100 pt-3">
+    <div className="mt-3 border-t border-border pt-3">
       <div className="flex items-center gap-2 mb-2">
-        <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wide">
+        <span className="font-mono text-[10px] font-semibold text-muted-foreground uppercase tracking-[0.12em]">
           YouTube Shorts — Format Inspiration
         </span>
-        <span className="text-[10px] text-slate-300">
+        <span className="font-mono text-[10px] text-muted-foreground/70">
           {keywords.join(" · ")}
         </span>
       </div>
@@ -203,23 +203,23 @@ function ShortsRow({ shorts, keywords }: { shorts: ShortResult[]; keywords: stri
             rel="noopener noreferrer"
             className="shrink-0 w-32 group"
           >
-            <div className="relative w-32 h-56 rounded-lg overflow-hidden bg-gray-100">
+            <div className="relative w-32 h-56 rounded-md overflow-hidden bg-muted ring-1 ring-inset ring-border">
               <img
                 src={s.thumbnail}
                 alt=""
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform"
               />
               <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/80 to-transparent p-2">
-                <div className="text-[10px] text-white font-medium">
+                <div className="font-mono text-[10px] text-foreground font-semibold">
                   {s.views} views
                 </div>
               </div>
             </div>
             <div className="mt-1.5">
-              <p className="text-[11px] text-slate-700 font-medium line-clamp-2 leading-tight group-hover:text-blue-600 transition-colors">
+              <p className="text-[11px] text-foreground/90 font-medium line-clamp-2 leading-tight group-hover:text-foreground transition-colors">
                 {s.title}
               </p>
-              <p className="text-[10px] text-slate-400 mt-0.5 truncate">
+              <p className="text-[10px] text-muted-foreground mt-0.5 truncate">
                 {s.channel}
               </p>
               <div className="mt-1">
@@ -303,7 +303,7 @@ function IdeaCard({
   }
 
   return (
-    <Card className="bg-white border border-gray-200 shadow-sm overflow-hidden">
+    <Card className="bg-card border border-border overflow-hidden">
       <CardContent className="p-0">
         <div className="flex gap-0">
           {/* Thumbnail */}
@@ -312,7 +312,7 @@ function IdeaCard({
               href={idea.source_url ?? "#"}
               target="_blank"
               rel="noopener noreferrer"
-              className="shrink-0 w-44 bg-gray-100 flex items-center"
+              className="shrink-0 w-44 bg-muted flex items-center"
             >
               <img
                 src={thumb}
@@ -323,7 +323,7 @@ function IdeaCard({
           )}
 
           {/* Content */}
-          <div className="flex-1 p-4 min-w-0">
+          <div className="flex-1 p-6 min-w-0">
             {/* Top row */}
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0 flex-1">
@@ -331,21 +331,21 @@ function IdeaCard({
                   href={idea.source_url ?? "#"}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-sm font-medium text-slate-900 hover:text-blue-600 transition-colors line-clamp-2 leading-snug"
+                  className="text-sm font-medium text-foreground hover:underline underline-offset-2 decoration-foreground/30 transition-colors line-clamp-2 leading-snug"
                 >
                   {idea.title}
                 </a>
                 <div className="flex items-center gap-2 mt-1.5 flex-wrap">
                   {idea.channel_name && (
-                    <span className="text-xs text-slate-600">
+                    <span className="text-xs text-foreground/80">
                       {idea.channel_name}
                     </span>
                   )}
                   {subs && (
-                    <span className="text-xs text-slate-400">{subs}</span>
+                    <span className="font-mono text-xs text-muted-foreground tabular-nums">{subs}</span>
                   )}
                   {views && (
-                    <span className="text-xs text-slate-400">{views}</span>
+                    <span className="font-mono text-xs text-muted-foreground tabular-nums">{views}</span>
                   )}
                 </div>
               </div>
@@ -354,7 +354,7 @@ function IdeaCard({
               <select
                 value={idea.status}
                 onChange={(e) => onStatusChange(idea.id, e.target.value)}
-                className="text-[11px] font-medium rounded-md px-2 py-1 border border-gray-200 cursor-pointer focus:ring-1 focus:ring-blue-500 bg-white text-slate-700"
+                className="font-mono text-[11px] uppercase tracking-wide font-semibold rounded-md px-2 py-1 border border-border cursor-pointer focus:ring-2 focus:ring-foreground/20 focus:outline-none bg-background text-foreground"
               >
                 {STATUS_OPTIONS.map((s) => (
                   <option key={s} value={s}>
@@ -368,26 +368,26 @@ function IdeaCard({
             <div className="flex items-center gap-2 mt-2.5 flex-wrap">
               <OutlierBadge score={idea.outlier_score} />
               {fmt && (
-                <span className="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium bg-gray-100 text-slate-500">
+                <span className="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.06em] font-semibold bg-muted text-muted-foreground ring-1 ring-inset ring-border">
                   {fmt === "short" ? "Short" : "Longform"}
                 </span>
               )}
               <span
-                className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium ${STATUS_COLORS[idea.status] ?? STATUS_COLORS.saved}`}
+                className={`inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.06em] font-semibold ${STATUS_COLORS[idea.status] ?? STATUS_COLORS.saved}`}
               >
                 {idea.status}
               </span>
-              <span className="text-[11px] text-slate-400 ml-auto">
+              <span className="font-mono text-[10px] uppercase tracking-wide text-muted-foreground ml-auto">
                 {timeSince(idea.created_at)}
               </span>
             </div>
 
             {/* My Angle */}
-            <div className="mt-3 border-t border-gray-100 pt-2.5">
+            <div className="mt-3 border-t border-border pt-3">
               <div className="flex items-center gap-2">
-                <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wide shrink-0">My Angle</span>
+                <span className="font-mono text-[10px] font-semibold text-muted-foreground uppercase tracking-[0.12em] shrink-0">My Angle</span>
                 {idea.my_angle && !angleVal && (
-                  <span className="text-xs text-slate-500 truncate">{idea.my_angle}</span>
+                  <span className="text-xs text-foreground/70 truncate">{idea.my_angle}</span>
                 )}
               </div>
               <div className="flex gap-2 mt-1.5">
@@ -395,7 +395,7 @@ function IdeaCard({
                   value={angleVal}
                   onChange={(e) => setAngleVal(e.target.value)}
                   placeholder="How would YOU make this video? Your unique spin..."
-                  className="flex-1 h-8 rounded-md bg-white border border-gray-200 text-sm text-slate-900 placeholder:text-slate-400 px-2.5 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="flex-1 h-8 rounded-md bg-background border border-border text-sm text-foreground placeholder:text-muted-foreground px-2.5 focus:outline-none focus:ring-2 focus:ring-foreground/20 focus:border-foreground/40"
                   onKeyDown={(e) => {
                     if (e.key === "Enter") handleSaveAngle();
                   }}
@@ -403,7 +403,7 @@ function IdeaCard({
                 <Button
                   onClick={handleSaveAngle}
                   disabled={angleSaving || angleVal === (idea.my_angle ?? "")}
-                  className="h-8 px-3 text-[11px] bg-blue-600 hover:bg-blue-700 text-white disabled:opacity-40"
+                  className="h-8 px-3 text-[11px] bg-foreground hover:bg-foreground/90 text-background disabled:opacity-40"
                 >
                   {angleSaving ? "Saving..." : "Save"}
                 </Button>
@@ -411,27 +411,27 @@ function IdeaCard({
             </div>
 
             {/* Notes toggle + Find Shorts + actions */}
-            <div className="flex items-center gap-2 mt-3 border-t border-gray-100 pt-2.5">
+            <div className="flex items-center gap-3 mt-3 border-t border-border pt-3">
               <button
                 onClick={() => setNotesOpen(!notesOpen)}
-                className="text-[11px] text-slate-400 hover:text-slate-700 transition-colors"
+                className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground hover:text-foreground transition-colors"
               >
                 {notesOpen ? "Hide notes" : idea.notes ? "Edit notes" : "+ Add notes"}
               </button>
               <button
                 onClick={handleFindShorts}
                 disabled={shortsLoading}
-                className="text-[11px] text-blue-500 hover:text-blue-700 font-medium transition-colors disabled:opacity-50"
+                className="font-mono text-[10px] uppercase tracking-[0.1em] text-violet-300 hover:text-violet-200 font-semibold transition-colors disabled:opacity-50"
               >
                 {shortsLoading ? "Searching..." : shortsData ? (shortsOpen ? "Hide Shorts" : "Show Shorts") : "Find Shorts"}
               </button>
-              <div className="ml-auto flex items-center gap-2">
+              <div className="ml-auto flex items-center gap-3">
                 {idea.source_url && (
                   <a
                     href={idea.source_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-[11px] text-slate-400 hover:text-blue-600 transition-colors"
+                    className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground hover:text-foreground transition-colors"
                   >
                     Open ↗
                   </a>
@@ -439,7 +439,7 @@ function IdeaCard({
                 {!confirmDelete ? (
                   <button
                     onClick={() => setConfirmDelete(true)}
-                    className="text-[11px] text-slate-400 hover:text-red-500 transition-colors"
+                    className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground hover:text-red-300 transition-colors"
                   >
                     Delete
                   </button>
@@ -450,13 +450,13 @@ function IdeaCard({
                         onDelete(idea.id);
                         setConfirmDelete(false);
                       }}
-                      className="text-[11px] text-red-500 hover:text-red-600 font-medium transition-colors"
+                      className="font-mono text-[10px] uppercase tracking-[0.1em] text-red-300 hover:text-red-200 font-semibold transition-colors"
                     >
                       Confirm
                     </button>
                     <button
                       onClick={() => setConfirmDelete(false)}
-                      className="text-[11px] text-slate-400 hover:text-slate-600 transition-colors"
+                      className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground hover:text-foreground transition-colors"
                     >
                       Cancel
                     </button>
@@ -473,13 +473,13 @@ function IdeaCard({
                   onChange={(e) => setNotesVal(e.target.value)}
                   placeholder="Hook ideas, talking points, notes..."
                   rows={2}
-                  className="w-full rounded-lg bg-white border border-gray-200 text-sm text-slate-900 placeholder:text-slate-400 px-3 py-2 resize-none focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="w-full rounded-md bg-background border border-border text-sm text-foreground placeholder:text-muted-foreground px-3 py-2 resize-none focus:outline-none focus:ring-2 focus:ring-foreground/20 focus:border-foreground/40"
                 />
                 <div className="flex justify-end mt-1.5">
                   <Button
                     onClick={handleSaveNotes}
                     disabled={notesSaving}
-                    className="h-7 px-3 text-[11px] bg-blue-600 hover:bg-blue-700 text-white"
+                    className="h-7 px-3 text-[11px] bg-foreground hover:bg-foreground/90 text-background"
                   >
                     {notesSaving ? "Saving..." : "Save notes"}
                   </Button>
@@ -491,10 +491,10 @@ function IdeaCard({
             {shortsOpen && (
               <div>
                 {shortsLoading && (
-                  <div className="mt-3 border-t border-gray-100 pt-3">
+                  <div className="mt-3 border-t border-border pt-3">
                     <div className="flex items-center gap-2">
-                      <div className="h-3 w-3 rounded-full bg-blue-400 animate-pulse" />
-                      <span className="text-[11px] text-slate-400">
+                      <div className="h-3 w-3 rounded-full bg-violet-300 animate-pulse" />
+                      <span className="font-mono text-[10px] uppercase tracking-wide text-muted-foreground">
                         Extracting keywords & searching YouTube Shorts...
                       </span>
                     </div>
@@ -502,7 +502,7 @@ function IdeaCard({
                       {Array.from({ length: 4 }).map((_, i) => (
                         <div
                           key={i}
-                          className="shrink-0 w-32 h-56 rounded-lg bg-gray-100 animate-pulse"
+                          className="shrink-0 w-32 h-56 rounded-md bg-muted animate-pulse"
                           style={{ opacity: 1 - i * 0.2 }}
                         />
                       ))}
@@ -510,8 +510,8 @@ function IdeaCard({
                   </div>
                 )}
                 {shortsError && (
-                  <div className="mt-3 border-t border-gray-100 pt-3">
-                    <p className="text-xs text-red-500">{shortsError}</p>
+                  <div className="mt-3 border-t border-border pt-3">
+                    <p className="text-xs text-red-300">{shortsError}</p>
                   </div>
                 )}
                 {shortsData && (
@@ -626,17 +626,21 @@ export default function IdeasPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-8">
+    <div className="min-h-screen bg-background p-8">
       <div className="max-w-4xl">
       {/* Header */}
       <div className="mb-6">
+        <div className="flex items-center gap-2.5 mb-1.5">
+          <span className="font-mono text-[10px] text-muted-foreground uppercase tracking-[0.2em]">02 · Pipeline</span>
+          <span className="h-px flex-1 bg-border max-w-[80px]" />
+        </div>
         <div className="flex items-baseline justify-between">
-          <h1 className="text-2xl font-semibold text-slate-900">My Ideas</h1>
-          <span className="text-xs text-slate-400">
+          <h1 className="font-display text-[28px] font-medium text-foreground tracking-tight">My Ideas</h1>
+          <span className="font-mono text-[11px] uppercase tracking-wide text-muted-foreground tabular-nums">
             {ideas.length} idea{ideas.length !== 1 ? "s" : ""} saved
           </span>
         </div>
-        <p className="text-sm text-slate-500 mt-1">
+        <p className="text-sm text-muted-foreground mt-2">
           Your saved content ideas from research. Change status as ideas move
           through your pipeline.
         </p>
@@ -649,14 +653,14 @@ export default function IdeasPage() {
             <button
               key={s}
               onClick={() => setFilter(s)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+              className={`px-3 py-1.5 rounded-md font-mono text-[11px] uppercase tracking-wide font-semibold transition-colors ${
                 filter === s
-                  ? "bg-blue-600 text-white"
-                  : "bg-gray-100 text-slate-500 hover:text-slate-700 hover:bg-gray-200"
+                  ? "bg-foreground text-background"
+                  : "bg-muted text-muted-foreground hover:text-foreground hover:bg-accent"
               }`}
             >
               {s === "all" ? "All" : s.charAt(0).toUpperCase() + s.slice(1)}
-              <span className="ml-1 text-[10px] opacity-60">
+              <span className="ml-1 text-[10px] opacity-60 tabular-nums">
                 {counts[s]}
               </span>
             </button>
@@ -664,7 +668,7 @@ export default function IdeasPage() {
         </div>
 
         <div className="flex items-center gap-1.5">
-          <span className="text-[11px] text-slate-400">Sort:</span>
+          <span className="font-mono text-[10px] uppercase tracking-wide text-muted-foreground">Sort:</span>
           {(
             [
               ["date", "Newest"],
@@ -675,10 +679,10 @@ export default function IdeasPage() {
             <button
               key={key}
               onClick={() => setSortBy(key)}
-              className={`px-2 py-1 rounded text-[11px] font-medium transition-colors ${
+              className={`px-2 py-1 rounded font-mono text-[10px] uppercase tracking-wide font-semibold transition-colors ${
                 sortBy === key
-                  ? "bg-blue-600 text-white"
-                  : "text-slate-400 hover:text-slate-600"
+                  ? "bg-foreground text-background"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               {label}
@@ -691,44 +695,44 @@ export default function IdeasPage() {
       {loading ? (
         <SkeletonCards />
       ) : error ? (
-        <Card className="bg-white border border-red-200">
+        <Card className="bg-card border border-red-500/30">
           <CardContent className="py-8 text-center">
-            <p className="text-red-600 text-sm">{error}</p>
+            <p className="text-red-300 text-sm">{error}</p>
             <Button
               onClick={() => {
                 setError(null);
                 setLoading(true);
                 fetchIdeas();
               }}
-              className="mt-3 h-8 px-4 text-xs bg-gray-100 hover:bg-gray-200 text-slate-700"
+              className="mt-3 h-8 px-4 text-xs bg-muted hover:bg-accent text-foreground"
             >
               Retry
             </Button>
           </CardContent>
         </Card>
       ) : sorted.length === 0 ? (
-        <Card className="bg-white border border-gray-200">
+        <Card className="bg-card border border-border">
           <CardContent className="py-16 text-center">
             <div className="text-4xl mb-4 opacity-30">
               {filter === "all" ? "💡" : "📭"}
             </div>
             {filter === "all" ? (
               <>
-                <p className="text-slate-600 text-sm font-medium">
+                <p className="text-foreground text-sm font-medium">
                   No ideas saved yet
                 </p>
-                <p className="text-slate-400 text-xs mt-1 mb-4">
+                <p className="text-muted-foreground text-xs mt-1 mb-4">
                   Browse the Discover feed and save videos that inspire you.
                 </p>
                 <Link
                   href="/discover"
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium transition-colors"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-foreground hover:bg-foreground/90 text-background text-sm font-medium transition-colors"
                 >
                   Go to Discover
                 </Link>
               </>
             ) : (
-              <p className="text-slate-400 text-sm">
+              <p className="text-muted-foreground text-sm">
                 No ideas with status &ldquo;{filter}&rdquo;
               </p>
             )}

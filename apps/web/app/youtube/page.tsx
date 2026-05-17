@@ -177,24 +177,24 @@ function OutlierBadge({ score }: { score: string | undefined }) {
   const upper = score.toUpperCase();
   if (upper.includes("MASSIVE"))
     return (
-      <span className="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold bg-emerald-500/15 text-emerald-400 ring-1 ring-emerald-500/20">
+      <span className="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.06em] font-semibold bg-emerald-500/15 text-emerald-300 ring-1 ring-inset ring-emerald-500/25">
         MASSIVE
       </span>
     );
   if (upper.includes("STRONG"))
     return (
-      <span className="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold bg-blue-500/15 text-blue-400 ring-1 ring-blue-500/20">
+      <span className="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.06em] font-semibold bg-blue-500/15 text-blue-300 ring-1 ring-inset ring-blue-500/25">
         STRONG
       </span>
     );
   if (upper.includes("OUTLIER"))
     return (
-      <span className="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold bg-amber-500/15 text-amber-400 ring-1 ring-amber-500/20">
+      <span className="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.06em] font-semibold bg-amber-500/15 text-amber-300 ring-1 ring-inset ring-amber-500/25">
         OUTLIER
       </span>
     );
   return (
-    <span className="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold bg-gray-700/60 text-gray-400 ring-1 ring-white/5">
+    <span className="inline-flex items-center rounded-md px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.06em] font-semibold bg-muted text-muted-foreground ring-1 ring-inset ring-border">
       NORMAL
     </span>
   );
@@ -210,7 +210,7 @@ function SkeletonCards() {
       {Array.from({ length: 4 }).map((_, i) => (
         <div
           key={i}
-          className="h-20 rounded-xl bg-white/[0.04] animate-pulse"
+          className="h-20 rounded-xl bg-muted animate-pulse"
           style={{ opacity: 1 - i * 0.2 }}
         />
       ))}
@@ -224,15 +224,15 @@ function SkeletonCards() {
 
 function EmptyState({ message }: { message: string }) {
   return (
-    <div className="mt-4 rounded-xl bg-white/[0.02] ring-1 ring-white/[0.05] px-6 py-12 text-center">
-      <p className="text-gray-500 text-base">{message}</p>
+    <div className="mt-4 rounded-md bg-card ring-1 ring-inset ring-border px-6 py-12 text-center">
+      <p className="text-muted-foreground text-base">{message}</p>
     </div>
   );
 }
 
 function ErrorState({ message }: { message: string }) {
   return (
-    <div className="mt-4 rounded-xl bg-red-500/10 border border-red-500/20 px-4 py-3 text-base text-red-400">
+    <div className="mt-4 rounded-md bg-red-500/10 border border-red-500/30 px-4 py-3 text-base text-red-300">
       <strong>Error:</strong> {message}
     </div>
   );
@@ -253,7 +253,7 @@ function VideoCard({ video, showOutlier = false, showDate = false }: VideoCardPr
   const tv = video as TrendingVideo;
 
   return (
-    <Card className="bg-gray-900 border-white/[0.07] hover:border-white/[0.14] transition-colors">
+    <Card className="bg-card border border-border hover:border-foreground/20 transition-colors">
       <CardContent className="p-4">
         <div className="flex flex-col gap-1.5 min-w-0">
           {/* Title */}
@@ -261,24 +261,24 @@ function VideoCard({ video, showOutlier = false, showDate = false }: VideoCardPr
             href={video.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-white font-semibold text-base leading-snug hover:text-indigo-400 transition-colors line-clamp-2"
+            className="text-foreground font-semibold text-base leading-snug hover:underline underline-offset-2 decoration-foreground/30 transition-colors line-clamp-2"
             style={{ minHeight: "44px", display: "flex", alignItems: "center" }}
           >
             {video.title}
           </a>
 
           {/* Meta row */}
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-gray-400">
-            <span className="font-medium text-gray-300">{video.channel}</span>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+            <span className="font-medium text-foreground/85">{video.channel}</span>
 
             {fv.channelSubscribers && (
-              <span>{fv.channelSubscribers} subs</span>
+              <span className="font-mono tabular-nums">{fv.channelSubscribers} subs</span>
             )}
 
-            <span className="text-gray-300 font-medium">{video.views} views</span>
+            <span className="text-foreground/85 font-mono font-medium tabular-nums">{video.views} views</span>
 
             {showDate && tv.published && (
-              <span className="text-gray-500">{daysAgo(tv.published)}</span>
+              <span className="text-muted-foreground">{daysAgo(tv.published)}</span>
             )}
 
             {showOutlier && fv.outlierScore && (
@@ -298,8 +298,8 @@ function VideoCard({ video, showOutlier = false, showDate = false }: VideoCardPr
 function SectionHeader({ title, count }: { title: string; count: number }) {
   return (
     <div className="flex items-center justify-between mb-3">
-      <h3 className="text-sm font-semibold text-gray-300 uppercase tracking-wide">{title}</h3>
-      <Badge variant="secondary" className="bg-white/[0.06] text-gray-400 text-xs">
+      <h3 className="font-mono text-[11px] font-semibold text-muted-foreground uppercase tracking-[0.12em]">{title}</h3>
+      <Badge variant="secondary" className="bg-muted text-muted-foreground font-mono text-[10px] ring-1 ring-inset ring-border">
         {count}
       </Badge>
     </div>
@@ -325,7 +325,7 @@ function AnalyzeResults({ data }: { data: AnalyzeResult }) {
           return (
             <div key={key}>
               <SectionHeader title={label} count={0} />
-              <p className="text-gray-500 text-sm">{(section as { error: string }).error}</p>
+              <p className="text-muted-foreground text-sm">{(section as { error: string }).error}</p>
             </div>
           );
         }
@@ -335,21 +335,21 @@ function AnalyzeResults({ data }: { data: AnalyzeResult }) {
 
             {/* Summary bar */}
             <div className="flex flex-wrap gap-3 mb-4">
-              <div className="bg-white/[0.04] rounded-lg px-3 py-2 text-xs">
-                <div className="text-gray-500 mb-0.5">Top video</div>
-                <div className="text-gray-200 font-semibold">{section.summary.topVideoViews} views</div>
+              <div className="bg-muted rounded-lg px-3 py-2 text-xs">
+                <div className="text-muted-foreground mb-0.5">Top video</div>
+                <div className="text-foreground font-semibold font-mono tabular-nums">{section.summary.topVideoViews} views</div>
               </div>
-              <div className="bg-white/[0.04] rounded-lg px-3 py-2 text-xs">
-                <div className="text-gray-500 mb-0.5">Avg views</div>
-                <div className="text-gray-200 font-semibold">{section.summary.avgViews}</div>
+              <div className="bg-muted rounded-lg px-3 py-2 text-xs">
+                <div className="text-muted-foreground mb-0.5">Avg views</div>
+                <div className="text-foreground font-semibold font-mono tabular-nums">{section.summary.avgViews}</div>
               </div>
-              <div className="bg-white/[0.04] rounded-lg px-3 py-2 text-xs">
-                <div className="text-gray-500 mb-0.5">Density</div>
-                <div className="text-gray-200 font-semibold">{section.summary.audienceDensity}</div>
+              <div className="bg-muted rounded-lg px-3 py-2 text-xs">
+                <div className="text-muted-foreground mb-0.5">Density</div>
+                <div className="text-foreground font-semibold font-mono tabular-nums">{section.summary.audienceDensity}</div>
               </div>
-              <div className="bg-white/[0.04] rounded-lg px-3 py-2 text-xs">
-                <div className="text-gray-500 mb-0.5">Outliers found</div>
-                <div className="text-emerald-400 font-semibold">{section.summary.genuineOutliersFound}</div>
+              <div className="bg-muted rounded-lg px-3 py-2 text-xs">
+                <div className="text-muted-foreground mb-0.5">Outliers found</div>
+                <div className="text-emerald-300 font-semibold font-mono tabular-nums">{section.summary.genuineOutliersFound}</div>
               </div>
             </div>
 
@@ -378,7 +378,7 @@ function OutliersResults({ data }: { data: OutliersResult }) {
   return (
     <div className="space-y-8 mt-4">
       {data.note && (
-        <p className="text-xs text-gray-500 italic">{data.note}</p>
+        <p className="text-xs text-muted-foreground italic">{data.note}</p>
       )}
       {sections.map(({ key, label }) => {
         const videos = data[key];
@@ -386,7 +386,7 @@ function OutliersResults({ data }: { data: OutliersResult }) {
           <div key={key}>
             <SectionHeader title={label} count={videos.length} />
             {videos.length === 0 ? (
-              <p className="text-gray-500 text-sm">No outliers found for this keyword.</p>
+              <p className="text-muted-foreground text-sm">No outliers found for this keyword.</p>
             ) : (
               <div className="space-y-2">
                 {videos.map((video, i) => (
@@ -419,7 +419,7 @@ function TrendingResults({ data }: { data: TrendingResult }) {
           <div key={key}>
             <SectionHeader title={label} count={videos.length} />
             {videos.length === 0 ? (
-              <p className="text-gray-500 text-sm">No trending videos found.</p>
+              <p className="text-muted-foreground text-sm">No trending videos found.</p>
             ) : (
               <div className="space-y-2">
                 {videos.map((video, i) => (
@@ -442,7 +442,7 @@ function JourneyResults({ data }: { data: JourneyResult }) {
   return (
     <div className="space-y-4 mt-4">
       {data.insight && (
-        <div className="rounded-xl bg-indigo-500/10 border border-indigo-500/20 px-4 py-3 text-sm text-indigo-300">
+        <div className="rounded-md bg-foreground/[0.04] border border-border px-4 py-3 text-sm text-foreground/85">
           {data.insight}
         </div>
       )}
@@ -452,21 +452,21 @@ function JourneyResults({ data }: { data: JourneyResult }) {
           {/* Drop-off connector */}
           {stage.dropOffFromPrevious && (
             <div className="flex items-center gap-2 mb-2 ml-4">
-              <div className="w-px h-4 bg-white/10" />
-              <span className="text-xs text-red-400 font-medium">
+              <div className="w-px h-4 bg-border" />
+              <span className="font-mono text-[10px] uppercase tracking-wide text-red-300 font-semibold">
                 -{stage.dropOffFromPrevious} drop-off
               </span>
             </div>
           )}
 
-          <Card className="bg-gray-900 border-white/[0.07]">
+          <Card className="bg-card border border-border">
             <CardContent className="p-4">
               {/* Stage label */}
               <div className="flex items-start justify-between gap-2 mb-3">
-                <span className="text-xs font-semibold text-indigo-400 uppercase tracking-wide">
+                <span className="font-mono text-[11px] font-semibold text-foreground uppercase tracking-[0.12em]">
                   {stage.stage}
                 </span>
-                <span className="text-xs text-gray-500 shrink-0">
+                <span className="font-mono text-xs text-muted-foreground shrink-0 tabular-nums">
                   avg {stage.avgViewsDisplay} views
                 </span>
               </div>
@@ -476,12 +476,12 @@ function JourneyResults({ data }: { data: JourneyResult }) {
                 href={stage.topVideo.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-white font-medium text-base leading-snug hover:text-indigo-400 transition-colors line-clamp-2 block"
+                className="text-foreground font-medium text-base leading-snug hover:underline underline-offset-2 decoration-foreground/30 transition-colors line-clamp-2 block"
                 style={{ minHeight: "44px" }}
               >
                 {stage.topVideo.title}
               </a>
-              <p className="text-sm text-gray-500 mt-1">{stage.topVideo.views} views</p>
+              <p className="text-sm text-muted-foreground mt-1">{stage.topVideo.views} views</p>
             </CardContent>
           </Card>
         </div>
@@ -496,9 +496,9 @@ function JourneyResults({ data }: { data: JourneyResult }) {
 
 function VisualWordsResults({ data }: { data: VisualWordsResult }) {
   const verdictStyles = {
-    STRONG: "bg-emerald-500/15 text-emerald-400 ring-1 ring-emerald-500/20",
-    MODERATE: "bg-amber-500/15 text-amber-400 ring-1 ring-amber-500/20",
-    WEAK: "bg-red-500/15 text-red-400 ring-1 ring-red-500/20",
+    STRONG: "bg-emerald-500/15 text-emerald-300 ring-1 ring-inset ring-emerald-500/25",
+    MODERATE: "bg-amber-500/15 text-amber-300 ring-1 ring-inset ring-amber-500/25",
+    WEAK: "bg-red-500/15 text-red-300 ring-1 ring-inset ring-red-500/25",
   };
 
   const useIt = data.analysis.filter((w) => w.verdict === "STRONG" || w.verdict === "MODERATE");
@@ -507,7 +507,7 @@ function VisualWordsResults({ data }: { data: VisualWordsResult }) {
   return (
     <div className="space-y-6 mt-4">
       {data.reason && (
-        <div className="rounded-xl bg-indigo-500/10 border border-indigo-500/20 px-4 py-3 text-sm text-indigo-300">
+        <div className="rounded-md bg-foreground/[0.04] border border-border px-4 py-3 text-sm text-foreground/85">
           {data.reason}
         </div>
       )}
@@ -517,21 +517,21 @@ function VisualWordsResults({ data }: { data: VisualWordsResult }) {
           <SectionHeader title="Use These Words" count={useIt.length} />
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {useIt.map((item, i) => (
-              <Card key={i} className="bg-gray-900 border-emerald-500/20">
+              <Card key={i} className="bg-card border border-emerald-500/30">
                 <CardContent className="p-4">
                   <div className="flex items-start justify-between gap-2 mb-2">
-                    <span className="text-xl font-bold text-white">{item.keyword}</span>
+                    <span className="text-xl font-bold text-foreground">{item.keyword}</span>
                     <span
                       className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold ${verdictStyles[item.verdict]}`}
                     >
                       {item.verdict}
                     </span>
                   </div>
-                  <div className="text-2xl font-black text-emerald-400 mb-1">
+                  <div className="font-mono text-2xl font-bold text-emerald-300 mb-1 tabular-nums">
                     {item.visualWordScore}
                   </div>
-                  <div className="text-xs text-gray-500">visual word score</div>
-                  <div className="mt-2 text-xs text-gray-400">
+                  <div className="text-xs text-muted-foreground">visual word score</div>
+                  <div className="mt-2 text-xs text-muted-foreground">
                     Top: {item.topVideoViews} views · Avg top-5: {item.avgViewsTop5}
                   </div>
                   <a
@@ -555,10 +555,10 @@ function VisualWordsResults({ data }: { data: VisualWordsResult }) {
           <SectionHeader title="Avoid These Words" count={avoid.length} />
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {avoid.map((item, i) => (
-              <Card key={i} className="bg-gray-900 border-red-500/20 opacity-75">
+              <Card key={i} className="bg-card border border-red-500/30 opacity-75">
                 <CardContent className="p-4">
                   <div className="flex items-start justify-between gap-2 mb-2">
-                    <span className="text-xl font-bold text-gray-400 line-through">
+                    <span className="text-xl font-bold text-muted-foreground line-through">
                       {item.keyword}
                     </span>
                     <span
@@ -567,8 +567,8 @@ function VisualWordsResults({ data }: { data: VisualWordsResult }) {
                       AVOID
                     </span>
                   </div>
-                  <div className="text-2xl font-black text-red-400 mb-1">{item.visualWordScore}</div>
-                  <div className="text-xs text-gray-500">visual word score</div>
+                  <div className="font-mono text-2xl font-bold text-red-300 mb-1 tabular-nums">{item.visualWordScore}</div>
+                  <div className="text-xs text-muted-foreground">visual word score</div>
                 </CardContent>
               </Card>
             ))}
@@ -657,23 +657,27 @@ export default function YouTubeResearchPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-950">
+    <div className="min-h-screen bg-background">
       {/* Sticky search bar */}
-      <div className="sticky top-0 z-10 bg-gray-950/95 backdrop-blur-sm border-b border-white/[0.06] px-4 py-3 sm:px-6">
+      <div className="sticky top-0 z-10 bg-background/95 backdrop-blur-sm border-b border-border px-4 py-3 sm:px-6">
         <div className="max-w-3xl mx-auto">
-          <h1 className="text-lg font-semibold text-white mb-2 sm:text-xl">YouTube Research</h1>
+          <div className="flex items-center gap-2.5 mb-1.5">
+            <span className="font-mono text-[10px] text-muted-foreground uppercase tracking-[0.2em]">06 · Research</span>
+            <span className="h-px flex-1 bg-border max-w-[80px]" />
+          </div>
+          <h1 className="font-display text-[22px] font-medium text-foreground mb-3 tracking-tight sm:text-[26px]">YouTube Research</h1>
           <div className="flex gap-2">
             <Input
               placeholder="Enter a keyword, e.g. phone addiction..."
               value={keyword}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) => setKeyword(e.target.value)}
               onKeyDown={handleKeyDown}
-              className="h-11 text-base bg-gray-900 border-white/10 text-white placeholder:text-gray-500 focus-visible:ring-indigo-500/50 focus-visible:border-indigo-500/50 flex-1"
+              className="h-11 text-base bg-card border-border text-foreground placeholder:text-muted-foreground focus-visible:ring-foreground/30 focus-visible:border-foreground/40 flex-1"
             />
             <Button
               onClick={runQuery}
               disabled={!keyword.trim() || loading}
-              className="h-11 px-5 bg-indigo-600 hover:bg-indigo-500 text-white border-0 text-base font-medium disabled:opacity-40 shrink-0"
+              className="h-11 px-5 bg-foreground hover:bg-foreground/90 text-background border-0 text-base font-medium disabled:opacity-40 shrink-0"
             >
               {loading ? "Loading…" : "Search"}
             </Button>
@@ -685,13 +689,13 @@ export default function YouTubeResearchPage() {
       <div className="px-4 pb-16 sm:px-6 max-w-3xl mx-auto">
         <Tabs value={activeTab} onValueChange={handleTabChange}>
           {/* Tab list — scrollable on mobile */}
-          <div className="sticky top-[88px] z-10 bg-gray-950/95 backdrop-blur-sm pt-3 pb-0">
-            <TabsList className="bg-gray-900 ring-1 ring-white/[0.07] h-10 w-full overflow-x-auto flex justify-start gap-0 rounded-xl px-1">
+          <div className="sticky top-[88px] z-10 bg-background/95 backdrop-blur-sm pt-3 pb-0">
+            <TabsList className="bg-card ring-1 ring-inset ring-border h-10 w-full overflow-x-auto flex justify-start gap-0 rounded-md px-1">
               {TABS.map((tab) => (
                 <TabsTrigger
                   key={tab.id}
                   value={tab.id}
-                  className="text-sm px-3 h-8 whitespace-nowrap data-[state=active]:bg-indigo-600 data-[state=active]:text-white data-[state=inactive]:text-gray-400 rounded-lg shrink-0"
+                  className="font-mono text-[11px] uppercase tracking-wide px-3 h-8 whitespace-nowrap data-[state=active]:bg-foreground data-[state=active]:text-background data-[state=inactive]:text-muted-foreground rounded shrink-0"
                 >
                   {tab.label}
                 </TabsTrigger>
@@ -702,12 +706,12 @@ export default function YouTubeResearchPage() {
           {TABS.map((tab) => (
             <TabsContent key={tab.id} value={tab.id} className="mt-0">
               {/* Tab description */}
-              <p className="text-sm text-gray-500 mt-3 mb-1">{tab.description}</p>
+              <p className="text-sm text-muted-foreground mt-3 mb-1">{tab.description}</p>
 
               {/* Keyword chip when results are loaded */}
               {results[tab.id] !== null && !loading && !error && (
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="text-xs text-gray-600">Keyword:</span>
+                  <span className="text-xs text-muted-foreground">Keyword:</span>
                   <span className="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-indigo-500/15 text-indigo-400 ring-1 ring-indigo-500/20">
                     {keyword}
                   </span>
